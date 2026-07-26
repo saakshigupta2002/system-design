@@ -554,7 +554,7 @@ export const SYSTEM_COMPONENTS: SystemComponent[] = [
   },
   {
     id: "aws-api-gateway",
-    label: "API Gateway",
+    label: "API Gateway (AWS)",
     category: "aws",
     icon: "Router",
     maxQPS: 100000,

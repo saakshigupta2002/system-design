@@ -72,10 +72,14 @@ export function ComponentPalette({ onCreateCustomComponent, onEditCustomComponen
       if (!component) return;
 
       const { x, y, zoom } = getViewport();
-      // Jitter the center so repeated taps don't stack exactly on top
-      const jitter = () => (Math.random() - 0.5) * 60;
-      const centerX = (-x + window.innerWidth / 2) / zoom + jitter();
-      const centerY = (-y + window.innerHeight / 2) / zoom + jitter();
+      // Cascade each new node down-right from the last (macOS-window style) so
+      // repeated taps never stack on top of and hide one another. Restart the
+      // cascade every few nodes so it doesn't march off-screen.
+      const count = useCanvasStore.getState().nodes.length;
+      const CASCADE = 48;
+      const step = (count % 8) * CASCADE;
+      const centerX = (-x + window.innerWidth / 2) / zoom + step;
+      const centerY = (-y + window.innerHeight / 2) / zoom + step;
 
       const newNode: Node<ComponentNodeData> = {
         id: `${componentId}-${crypto.randomUUID()}`,
@@ -201,7 +205,11 @@ export function ComponentPalette({ onCreateCustomComponent, onEditCustomComponen
                         className="shrink-0 font-mono text-[11px] tabular-nums text-zinc-500"
                         title="Max throughput per instance (queries/sec, illustrative). Edit a placed component's QPS in the Inspect panel."
                       >
-                        {item.maxQPS === Infinity ? "\u221e" : `${(item.maxQPS / 1000).toFixed(0)}k`}
+                        {item.maxQPS === Infinity
+                          ? "\u221e"
+                          : item.maxQPS >= 1000
+                            ? `${(item.maxQPS / 1000).toFixed(0)}k`
+                            : String(item.maxQPS)}
                       </span>
                       {isCustom && onEditCustomComponent && (
                         <button

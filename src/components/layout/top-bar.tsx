@@ -105,6 +105,10 @@ export function TopBar({ onSimulate, onLoadReference, onClearCanvas, onSave, onL
   }, [getViewport, addNode]);
 
   const handleExportPng = useCallback(async () => {
+    if (useCanvasStore.getState().nodes.length === 0) {
+      useAppStore.getState().showToast("Nothing to export yet — add components first", "info");
+      return;
+    }
     const name = currentProblem?.title ?? "design";
     try {
       await exportAsPng(name);
@@ -178,7 +182,7 @@ export function TopBar({ onSimulate, onLoadReference, onClearCanvas, onSave, onL
           title="Take the product tour"
         >
           <Compass className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Tour</span>
+          <span className="hidden lg:inline">Tour</span>
         </button>
 
         {/* Beginner / Advanced mode switch */}
@@ -208,7 +212,7 @@ export function TopBar({ onSimulate, onLoadReference, onClearCanvas, onSave, onL
           trigger={
             <>
               <Save className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">File</span>
+              <span className="hidden lg:inline">File</span>
               <ChevronDown className="h-2.5 w-2.5 text-zinc-500" />
             </>
           }
@@ -241,7 +245,7 @@ export function TopBar({ onSimulate, onLoadReference, onClearCanvas, onSave, onL
           trigger={
             <>
               <LayoutGrid className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Canvas</span>
+              <span className="hidden lg:inline">Canvas</span>
               <ChevronDown className="h-2.5 w-2.5 text-zinc-500" />
             </>
           }
@@ -272,7 +276,7 @@ export function TopBar({ onSimulate, onLoadReference, onClearCanvas, onSave, onL
           trigger={
             <>
               <GraduationCap className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Interview</span>
+              <span className="hidden lg:inline">Interview</span>
               <ChevronDown className="h-2.5 w-2.5 text-zinc-500" />
             </>
           }
@@ -292,7 +296,7 @@ export function TopBar({ onSimulate, onLoadReference, onClearCanvas, onSave, onL
           title="AI assistant — bring your own API key"
         >
           <Sparkles className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">AI</span>
+          <span className="hidden lg:inline">AI</span>
         </button>
 
         <Button
@@ -302,7 +306,7 @@ export function TopBar({ onSimulate, onLoadReference, onClearCanvas, onSave, onL
           className="h-7 shrink-0 gap-1.5 bg-cyan-500 px-3 text-xs font-medium text-white hover:bg-cyan-400"
         >
           <Play className="h-3 w-3" />
-          <span className="hidden sm:inline">Simulate</span>
+          <span className="hidden lg:inline">Simulate</span>
         </Button>
 
         <div className="hidden h-4 w-px bg-zinc-800 sm:block" />

@@ -286,7 +286,7 @@ export function AppShell() {
         handleSimulate();
       }
 
-      if (e.key === "s" && (e.metaKey || e.ctrlKey) && e.shiftKey) {
+      if ((e.key === "s" || e.key === "S") && (e.metaKey || e.ctrlKey) && e.shiftKey) {
         e.preventDefault();
         handleScore();
       }
@@ -423,14 +423,14 @@ export function AppShell() {
             <>
               {/* Backdrop */}
               <div
-                className={`absolute inset-0 z-30 bg-black/60 transition-opacity md:hidden ${
+                className={`absolute inset-0 z-30 bg-black/60 transition-opacity lg:hidden ${
                   mobileSidebarOpen ? "opacity-100" : "pointer-events-none opacity-0"
                 }`}
                 onClick={() => setMobileSidebarOpen(false)}
               />
               {/* Drawer */}
               <div
-                className={`absolute inset-y-0 left-0 z-40 flex w-[85%] max-w-[320px] flex-col border-r border-zinc-800 bg-zinc-900 shadow-xl transition-transform md:hidden ${
+                className={`absolute inset-y-0 left-0 z-40 flex w-[85%] max-w-[320px] flex-col border-r border-zinc-800 bg-zinc-900 shadow-xl transition-transform lg:hidden ${
                   mobileSidebarOpen ? "translate-x-0" : "-translate-x-full"
                 }`}
                 aria-hidden={!mobileSidebarOpen}
@@ -481,13 +481,13 @@ export function AppShell() {
 
               {/* Mobile: right panel as bottom sheet */}
               <div
-                className={`absolute inset-0 z-30 bg-black/60 transition-opacity md:hidden ${
+                className={`absolute inset-0 z-30 bg-black/60 transition-opacity lg:hidden ${
                   mobileRightOpen ? "opacity-100" : "pointer-events-none opacity-0"
                 }`}
                 onClick={() => setMobileRightOpen(false)}
               />
               <div
-                className={`absolute inset-x-0 bottom-0 z-40 flex max-h-[85%] flex-col rounded-t-2xl border-t border-zinc-800 bg-zinc-900 shadow-2xl transition-transform md:hidden ${
+                className={`absolute inset-x-0 bottom-0 z-40 flex max-h-[85%] flex-col rounded-t-2xl border-t border-zinc-800 bg-zinc-900 shadow-2xl transition-transform lg:hidden ${
                   mobileRightOpen ? "translate-y-0" : "translate-y-full"
                 }`}
                 aria-hidden={!mobileRightOpen}

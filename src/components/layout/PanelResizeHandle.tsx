@@ -52,7 +52,7 @@ export function PanelResizeHandle({ side, onResize, onDraggingChange }: PanelRes
       aria-orientation="vertical"
       title="Drag to resize"
       onPointerDown={handlePointerDown}
-      className={`absolute inset-y-0 z-20 hidden w-1.5 cursor-col-resize transition-colors hover:bg-cyan-500/40 active:bg-cyan-500/60 md:block ${
+      className={`absolute inset-y-0 z-20 hidden w-1.5 cursor-col-resize transition-colors hover:bg-cyan-500/40 active:bg-cyan-500/60 lg:block ${
         side === "left" ? "right-0" : "left-0"
       }`}
     />

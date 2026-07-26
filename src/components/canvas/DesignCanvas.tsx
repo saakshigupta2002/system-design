@@ -20,6 +20,7 @@ import { edgeTypes } from "./edges/edgeTypes";
 import { useCanvasStore, sanitizeEdges, type ComponentNodeData } from "@/store/canvasStore";
 import { usePenStore } from "@/store/penStore";
 import { getComponentById } from "@/data/components";
+import { PROBLEMS } from "@/data/problems";
 import { BookOpen, GraduationCap, Layers, MousePointer2, Sparkles, Trash2 } from "lucide-react";
 import { CanvasTabBar } from "./CanvasTabBar";
 import { PenOverlay } from "./PenOverlay";
@@ -258,7 +259,7 @@ export function DesignCanvas({ onPickProblem, onLoadReference, onStartInterview,
               <QuickStartCard
                 icon={<BookOpen className="h-3.5 w-3.5" />}
                 title="Pick a problem"
-                hint="35 real interview questions"
+                hint={`${PROBLEMS.length} real interview questions`}
                 onClick={onPickProblem}
               />
               <QuickStartCard
