@@ -11,12 +11,22 @@ import { useCanvasStore, type ComponentNodeData } from "@/store/canvasStore";
 import { useAppStore } from "@/store/appStore";
 import { simulateCanvas } from "@/lib/simulate";
 import { getProblemById } from "@/data/problems";
+import { agentWorkloadFor } from "@/lib/agentWorkload";
 
 const PRESETS = [
   { label: "Light", value: 1000 },
   { label: "Medium", value: 10000 },
   { label: "Heavy", value: 100000 },
   { label: "Stress", value: 500000 },
+];
+
+// AI designs run at tasks per second: a support agent at 2 tasks/s already
+// makes dozens of model calls a second.
+const AGENT_PRESETS = [
+  { label: "0.1/s", value: 0.1 },
+  { label: "1/s", value: 1 },
+  { label: "10/s", value: 10 },
+  { label: "100/s", value: 100 },
 ];
 
 const RAMP_FPS = 20;
@@ -47,6 +57,13 @@ export function SimulationControls({ onSimulate }: SimulationControlsProps) {
         problem.requirements.readsPerSec + problem.requirements.writesPerSec
       )
     : null;
+
+  const nodes = useCanvasStore((s) => s.nodes);
+  const agentMode = !!agentWorkloadFor(
+    problem,
+    nodes.filter((n) => n.type !== "text") as Node<ComponentNodeData>[]
+  );
+  const presets = agentMode ? AGENT_PRESETS : PRESETS;
 
   const rampRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -100,7 +117,9 @@ export function SimulationControls({ onSimulate }: SimulationControlsProps) {
       if (t < 0.35) mult = t / 0.35;
       else if (t < 0.55) mult = 1 + ((t - 0.35) / 0.2) * 0.3;
       else mult = 1.3 - ((t - 0.55) / 0.45) * 1.0;
-      const rps = Math.max(100, Math.min(500000, Math.round(peak * mult)));
+      const rps = agentMode
+        ? Math.max(0.01, Math.round(peak * mult * 100) / 100)
+        : Math.max(100, Math.min(500000, Math.round(peak * mult)));
 
       const failed = new Set(useSimulationStore.getState().failedNodeIds);
       const res = simulateCanvas(componentNodes, edges, rps, failed);
@@ -117,7 +136,7 @@ export function SimulationControls({ onSimulate }: SimulationControlsProps) {
         useAppStore.getState().showToast("Ramp complete", "success");
       }
     }, 1000 / RAMP_FPS);
-  }, [stopRamp]);
+  }, [stopRamp, agentMode]);
 
   return (
     <div className="space-y-4">
@@ -127,7 +146,7 @@ export function SimulationControls({ onSimulate }: SimulationControlsProps) {
 
       {/* Presets */}
       <div className="flex flex-wrap gap-1.5">
-        {PRESETS.map((preset) => (
+        {presets.map((preset) => (
           <button
             key={preset.label}
             onClick={() => setConfig({ requestsPerSec: preset.value })}
@@ -160,11 +179,25 @@ export function SimulationControls({ onSimulate }: SimulationControlsProps) {
       <div className="space-y-3">
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-xs text-zinc-400">{isRamping ? "Peak load" : "Requests/sec"}</label>
+            <label className="text-xs text-zinc-400">{isRamping ? "Peak load" : agentMode ? "Tasks/sec" : "Requests/sec"}</label>
             <span className="font-mono text-xs text-cyan-500">
-              {new Intl.NumberFormat("en-US").format(config.requestsPerSec)}
+              {new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(config.requestsPerSec)}
             </span>
           </div>
+          {agentMode ? (
+            <input
+              type="number"
+              min={0.01}
+              step={0.1}
+              value={config.requestsPerSec}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                if (Number.isFinite(v) && v > 0) setConfig({ requestsPerSec: v });
+              }}
+              className="w-full rounded-md border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 font-mono text-xs text-zinc-200 outline-none focus:border-cyan-500"
+              aria-label="Tasks per second"
+            />
+          ) : (
           <Slider
             value={[config.requestsPerSec]}
             onValueChange={(v) => setConfig({ requestsPerSec: Array.isArray(v) ? v[0] : v })}
@@ -173,6 +206,7 @@ export function SimulationControls({ onSimulate }: SimulationControlsProps) {
             step={100}
             className=""
           />
+          )}
         </div>
       </div>
 

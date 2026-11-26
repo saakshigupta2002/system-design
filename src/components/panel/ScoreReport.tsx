@@ -445,6 +445,11 @@ export function ScoreReport({ onScore }: { onScore?: () => void }) {
           <p className="text-center text-xs text-zinc-500">
             {scoreResult.summary}
           </p>
+          {scoreResult.rubric === "agentic" && (
+            <p className="text-center text-[11px] text-violet-300/80">
+              Graded on the agentic rubric: agent tests, token quotas, cost and latency per task.
+            </p>
+          )}
         </div>
 
         <Separator className="bg-zinc-800" />

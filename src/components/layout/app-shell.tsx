@@ -130,6 +130,19 @@ export function AppShell() {
     }, 100);
   }, [isMobile]);
 
+  // Switching problems resets agent edits and highlights; an agentic problem
+  // also sets the load to its own peak tasks per second.
+  const selectedProblemId = useAppStore((s) => s.selectedProblemId);
+  useEffect(() => {
+    const sim = useSimulationStore.getState();
+    sim.setAgentOverride(null);
+    sim.setHighlight([]);
+    const problem = getProblemById(selectedProblemId);
+    if (problem?.kind === "agentic") {
+      sim.setConfig({ requestsPerSec: problem.requirements.readsPerSec + problem.requirements.writesPerSec });
+    }
+  }, [selectedProblemId]);
+
   // Live chaos: once a simulation has run, toggling a component's power
   // re-runs the snapshot quietly so the cascade updates on the canvas at once.
   const failedNodeIds = useSimulationStore((s) => s.failedNodeIds);

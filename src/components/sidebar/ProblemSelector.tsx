@@ -5,11 +5,26 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Plus, X, Pencil, Search as SearchIcon } from "lucide-react";
 import { PROBLEMS } from "@/data/problems";
+import type { Problem } from "@/types/problem";
 import { useAppStore } from "@/store/appStore";
 import { useCustomProblemsStore } from "@/store/customProblemsStore";
 
 const DIFFICULTY_FILTERS = ["All", "Easy", "Medium", "Hard"] as const;
 type DifficultyFilter = (typeof DIFFICULTY_FILTERS)[number];
+
+const KIND_FILTERS = ["All", "Classic", "Agentic"] as const;
+type KindFilter = (typeof KIND_FILTERS)[number];
+
+/** Agentic problems are learned in seven stages, easiest first. */
+const STAGES: { key: NonNullable<Problem["agentic"]>["stage"]; label: string }[] = [
+  { key: "read-only", label: "Read only" },
+  { key: "acting", label: "Acting" },
+  { key: "production", label: "Production" },
+  { key: "people", label: "People at stake" },
+  { key: "real-time", label: "Real time" },
+  { key: "building-block", label: "Building blocks" },
+  { key: "capstone", label: "Capstone" },
+];
 
 function getDifficultyColor(difficulty: string) {
   switch (difficulty) {
@@ -36,6 +51,8 @@ export function ProblemSelector({ onCreateProblem, onEditProblem }: ProblemSelec
   const deleteProblem = useCustomProblemsStore((s) => s.deleteProblem);
   const [search, setSearch] = useState("");
   const [difficulty, setDifficulty] = useState<DifficultyFilter>("All");
+  const [kind, setKind] = useState<KindFilter>("All");
+  const [stage, setStage] = useState<string>("All");
 
   const query = search.toLowerCase().trim();
   const matches = (p: { title: string; tags: string[]; difficulty: string }) =>
@@ -43,9 +60,15 @@ export function ProblemSelector({ onCreateProblem, onEditProblem }: ProblemSelec
     (query === "" ||
       p.title.toLowerCase().includes(query) ||
       p.tags.some((t) => t.toLowerCase().includes(query)));
+  const matchesKind = (p: Problem) => {
+    const agentic = p.kind === "agentic";
+    if (kind === "Classic") return !agentic;
+    if (kind === "Agentic") return agentic && (stage === "All" || p.agentic?.stage === stage);
+    return true;
+  };
 
-  const filteredCustom = customProblems.filter(matches);
-  const filteredBuiltin = PROBLEMS.filter(matches);
+  const filteredCustom = kind === "Agentic" ? [] : customProblems.filter(matches);
+  const filteredBuiltin = PROBLEMS.filter((p) => matches(p) && matchesKind(p));
 
   const handleDeleteCustom = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
@@ -90,6 +113,42 @@ export function ProblemSelector({ onCreateProblem, onEditProblem }: ProblemSelec
             </button>
           ))}
         </div>
+
+        <div className="!mb-2 flex gap-1">
+          {KIND_FILTERS.map((k) => (
+            <button
+              key={k}
+              onClick={() => {
+                setKind(k);
+                setStage("All");
+              }}
+              className={`rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                kind === k
+                  ? k === "Agentic"
+                    ? "bg-violet-500/15 text-violet-300"
+                    : "bg-cyan-500/15 text-cyan-400"
+                  : "bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-300"
+              }`}
+            >
+              {k}
+            </button>
+          ))}
+        </div>
+        {kind === "Agentic" && (
+          <div className="!mb-2 flex flex-wrap gap-1">
+            {[{ key: "All", label: "All stages" }, ...STAGES].map((st) => (
+              <button
+                key={st.key}
+                onClick={() => setStage(st.key)}
+                className={`rounded-full px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                  stage === st.key ? "bg-violet-500/15 text-violet-300" : "bg-zinc-800 text-zinc-500 hover:bg-zinc-700 hover:text-zinc-300"
+                }`}
+              >
+                {st.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Create Problem button */}
         <button
@@ -200,14 +259,24 @@ export function ProblemSelector({ onCreateProblem, onEditProblem }: ProblemSelec
               >
                 {problem.title}
               </span>
-              <Badge
-                variant="outline"
-                className={`h-4 px-1.5 text-[11px] font-medium ${getDifficultyColor(
-                  problem.difficulty
-                )}`}
-              >
-                {problem.difficulty}
-              </Badge>
+              <div className="flex shrink-0 items-center gap-1">
+                {problem.kind === "agentic" && (
+                  <Badge
+                    variant="outline"
+                    className="h-4 border-violet-500/30 bg-violet-500/10 px-1.5 text-[11px] font-medium text-violet-300"
+                  >
+                    {problem.agentic?.source ?? "Agentic"}
+                  </Badge>
+                )}
+                <Badge
+                  variant="outline"
+                  className={`h-4 px-1.5 text-[11px] font-medium ${getDifficultyColor(
+                    problem.difficulty
+                  )}`}
+                >
+                  {problem.difficulty}
+                </Badge>
+              </div>
             </div>
             <div className="flex flex-wrap gap-1">
               {problem.tags.map((tag, i) => (

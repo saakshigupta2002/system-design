@@ -64,6 +64,7 @@ function ComponentNodeInner({ id, data, selected }: NodeProps<ComponentNode>) {
   const updateNodeData = useCanvasStore((s) => s.updateNodeData);
   const deleteNode = useCanvasStore((s) => s.deleteNode);
   const isFailed = useSimulationStore((s) => s.failedNodeIds.includes(id));
+  const isHighlighted = useSimulationStore((s) => s.highlightNodeIds.includes(id));
   const toggleFailed = useSimulationStore((s) => s.toggleFailed);
 
   useEffect(() => {
@@ -95,6 +96,7 @@ function ComponentNodeInner({ id, data, selected }: NodeProps<ComponentNode>) {
         group relative flex flex-col items-center gap-1 rounded-lg border bg-zinc-900 px-4 py-3
         shadow-sm transition-colors
         ${isFailed ? "border-rose-500 border-dashed opacity-50" : isBottleneck ? "border-rose-500/60" : colors.border}
+        ${isHighlighted ? "ring-2 ring-amber-400 ring-offset-2 ring-offset-zinc-950" : ""}
         ${selected ? "border-cyan-500" : ""}
       `}
     >

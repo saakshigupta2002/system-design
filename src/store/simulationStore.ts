@@ -16,6 +16,8 @@ interface SimulationState {
   /** Edits to the agent workload (steps, tokens) made in the Simulation tab.
    *  Cleared when the problem changes. */
   agentOverride: Partial<AgentWorkload>;
+  /** Node ids lit up by a clicked agent test (the path that let it fail). */
+  highlightNodeIds: string[];
 
   setRunning: (running: boolean) => void;
   setConfig: (config: Partial<SimulationConfig>) => void;
@@ -27,6 +29,7 @@ interface SimulationState {
   setRamping: (ramping: boolean) => void;
   setLiveRps: (rps: number | null) => void;
   setAgentOverride: (patch: Partial<AgentWorkload> | null) => void;
+  setHighlight: (ids: string[]) => void;
   reset: () => void;
 }
 
@@ -44,6 +47,7 @@ export const useSimulationStore = create<SimulationState>((set) => ({
   isRamping: false,
   liveRps: null,
   agentOverride: {},
+  highlightNodeIds: [],
 
   setRunning: (running) => set({ isRunning: running }),
   setConfig: (config) =>
@@ -62,6 +66,7 @@ export const useSimulationStore = create<SimulationState>((set) => ({
   setLiveRps: (rps) => set({ liveRps: rps }),
   setAgentOverride: (patch) =>
     set((s) => ({ agentOverride: patch === null ? {} : { ...s.agentOverride, ...patch } })),
+  setHighlight: (ids) => set({ highlightNodeIds: ids }),
   reset: () =>
     set({
       isRunning: false,
@@ -73,5 +78,6 @@ export const useSimulationStore = create<SimulationState>((set) => ({
       isRamping: false,
       liveRps: null,
       agentOverride: {},
+      highlightNodeIds: [],
     }),
 }));

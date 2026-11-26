@@ -21,6 +21,8 @@ import { CapacityCalculator } from "./CapacityCalculator";
 import { TradeoffLog } from "./TradeoffLog";
 import { TradeoffCards } from "./TradeoffCards";
 import { DeepDivePanel } from "./DeepDivePanel";
+import { AiNodeSettings, AgentBrief, AgentWorkloadEditor, AgentMetricsCard, AgentTestsTab } from "./AgentPanels";
+import { agentWorkloadFor } from "@/lib/agentWorkload";
 import { useInterviewStore } from "@/store/interviewStore";
 import { useModeStore } from "@/store/modeStore";
 import { InterviewPhasePanel } from "@/components/interview/InterviewPhasePanel";
@@ -36,6 +38,13 @@ function RightTabs({ onSimulate, onScore }: { onSimulate: () => void; onScore: (
   const activeRightTab = useAppStore((s) => s.activeRightTab);
   const setActiveRightTab = useAppStore((s) => s.setActiveRightTab);
   const advanced = useModeStore((s) => s.skillMode === "advanced");
+  // The Agent tests tab shows for agentic problems, or AI pieces in free mode.
+  const problemId = useAppStore((s) => s.selectedProblemId);
+  const nodes = useCanvasStore((s) => s.nodes);
+  const showTests = !!agentWorkloadFor(
+    getProblemById(problemId),
+    nodes.filter((n) => n.type !== "text") as Parameters<typeof agentWorkloadFor>[1]
+  );
 
   return (
     <Tabs value={activeRightTab} onValueChange={(v) => setActiveRightTab(v as typeof activeRightTab)} className="flex flex-1 flex-col min-h-0">
@@ -43,6 +52,9 @@ function RightTabs({ onSimulate, onScore }: { onSimulate: () => void; onScore: (
         <TabsList className="h-8 w-max bg-zinc-800">
           <TabsTrigger value="properties" className="h-7 px-2 text-xs data-[state=active]:bg-zinc-700 data-[state=active]:text-zinc-100">Inspect</TabsTrigger>
           <TabsTrigger value="simulation" className="h-7 px-2 text-xs data-[state=active]:bg-zinc-700 data-[state=active]:text-zinc-100">Simulate</TabsTrigger>
+          {showTests && (
+            <TabsTrigger value="tests" className="h-7 px-2 text-xs data-[state=active]:bg-zinc-700 data-[state=active]:text-zinc-100">Agent tests</TabsTrigger>
+          )}
           <TabsTrigger value="score" className="h-7 px-2 text-xs data-[state=active]:bg-zinc-700 data-[state=active]:text-zinc-100">Score</TabsTrigger>
           <TabsTrigger value="capacity" className="h-7 px-2 text-xs data-[state=active]:bg-zinc-700 data-[state=active]:text-zinc-100">Capacity</TabsTrigger>
           {advanced && (
@@ -64,8 +76,18 @@ function RightTabs({ onSimulate, onScore }: { onSimulate: () => void; onScore: (
         <ScrollArea className="h-full">
           <div className="p-3 space-y-4">
             <SimulationControls onSimulate={onSimulate} />
+            <AgentWorkloadEditor />
+            <AgentMetricsCard />
             <Separator className="bg-zinc-800" />
             <MetricsDisplay />
+          </div>
+        </ScrollArea>
+      </TabsContent>
+
+      <TabsContent value="tests" className="mt-0 flex-1 overflow-hidden">
+        <ScrollArea className="h-full">
+          <div className="p-3">
+            <AgentTestsTab />
           </div>
         </ScrollArea>
       </TabsContent>
@@ -302,6 +324,7 @@ function PropertiesTab() {
           <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
             Requirements
           </p>
+          {problem.kind === "agentic" ? <AgentBrief problem={problem} /> : (
           <div className="space-y-1.5">
             {[
               { label: "Reads/sec", value: new Intl.NumberFormat("en-US").format(problem.requirements.readsPerSec) },
@@ -319,6 +342,7 @@ function PropertiesTab() {
               </div>
             ))}
           </div>
+          )}
         </div>
       )}
 
@@ -462,6 +486,8 @@ function PropertiesTab() {
                 </p>
               </div>
             )}
+
+            <AiNodeSettings nodeId={selectedNode.id} data={data} />
 
             {/* Info */}
             <div className="space-y-1">

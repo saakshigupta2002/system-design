@@ -20,7 +20,7 @@ interface AppState {
   leftPanelWidth: number;
   rightPanelWidth: number;
   activeLeftTab: "components" | "problems" | "learn" | "drills";
-  activeRightTab: "properties" | "simulation" | "score" | "capacity" | "tradeoffs" | "deepdive";
+  activeRightTab: "properties" | "simulation" | "score" | "capacity" | "tradeoffs" | "deepdive" | "tests";
   theme: "dark" | "light";
   toast: ToastData | null;
   /** When set, the Trade-off Cards panel expands + scrolls to this card id
