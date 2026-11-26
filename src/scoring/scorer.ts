@@ -4,6 +4,7 @@ import type { ScoreResult, ScoreContext } from "@/types/scoring";
 import type { Problem } from "@/types/problem";
 import type { DeepDiveEntry } from "@/types/deepDive";
 import { runSimulation } from "@/engine/simulator";
+import { agentWorkloadFor } from "@/lib/agentWorkload";
 import { scoreScalability } from "./rules/scalability";
 import { scoreAvailability } from "./rules/availability";
 import { scoreLatency } from "./rules/latency";
@@ -53,7 +54,14 @@ export function scoreDesign(
       1,
       problem.requirements.readsPerSec + problem.requirements.writesPerSec
     );
-    const sim = runSimulation(nodes, edges, requiredLoad, new Set(), problem.requirements.storageGB);
+    const sim = runSimulation(
+      nodes,
+      edges,
+      requiredLoad,
+      new Set(),
+      problem.requirements.storageGB,
+      agentWorkloadFor(problem, nodes)
+    );
     ctx = { problem, sim, requiredLoad };
   }
 

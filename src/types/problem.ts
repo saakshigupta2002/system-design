@@ -1,4 +1,5 @@
 import type { AiNodeConfig } from "@/types/component";
+import type { AgentWorkload } from "@/types/simulation";
 
 export interface ProblemRequirements {
   readsPerSec: number;
@@ -50,6 +51,61 @@ export interface AlternativeApproach {
   solution?: ReferenceSolution;
 }
 
+/** The seven stages agentic problems are learned in, easiest first. */
+export type AgenticStage =
+  | "read-only"
+  | "acting"
+  | "production"
+  | "people"
+  | "real-time"
+  | "building-block"
+  | "capstone";
+
+/** L0 suggests only · L1 acts after a person approves · L2 acts and reports,
+ *  can be undone · L3 acts alone inside fixed limits. */
+export type Autonomy = "L0" | "L1" | "L2" | "L3";
+
+export type DataClass = "public" | "internal" | "confidential" | "regulated";
+
+/** A failure the system must survive and the piece that catches it. */
+export interface FailureScenario {
+  failure: string;
+  caughtBy: string;
+}
+
+/** Everything that makes a problem agentic: how autonomous it is, what is at
+ *  stake and what one task costs in tokens. Drives the agent simulation, the
+ *  agent tests and the agentic scoring rubric. */
+export interface AgenticProfile {
+  stage: AgenticStage;
+  autonomy: Autonomy;
+  /** Many customer organisations share the system. */
+  multiTenant: boolean;
+  dataClass: DataClass;
+  /** How long one run can last. Minutes or more needs durable state. */
+  runLength: "seconds" | "minutes" | "hours" | "days";
+  workload: AgentWorkload;
+  /** Ceiling on average USD per task. */
+  budgetPerTaskUsd: number;
+  /** Time to the first words or progress the user sees, ms. */
+  firstOutputSlaMs: number;
+  /** Time to a finished task, ms. */
+  taskSlaMs: number;
+  /** Personal data flows through prompts or traces. */
+  pii?: boolean;
+  /** Users can demand erasure, or records sit under holds. */
+  erasure?: boolean;
+  /** A plausible wrong answer is the worst failure. */
+  groundingCritical?: boolean;
+  /** Actions or data are regulated: every action needs an owner and a record. */
+  audit?: boolean;
+  /** Patterns the design uses, from the patterns page (RAG, Safe actions...). */
+  patterns: string[];
+  failureScenarios: FailureScenario[];
+  /** Where it comes from in the study notes, e.g. "Q4" or "P5". */
+  source?: string;
+}
+
 export interface Problem {
   id: string;
   title: string;
@@ -62,4 +118,9 @@ export interface Problem {
   tags: string[];
   /** Optional: 2–3 alternative architectures with their trade-offs. */
   alternatives?: AlternativeApproach[];
+  /** Classic problems are scored on the web rubric; agentic ones on the
+   *  agentic rubric with agent tests. Unset means classic. */
+  kind?: "classic" | "agentic";
+  /** Required when kind is "agentic". */
+  agentic?: AgenticProfile;
 }

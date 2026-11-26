@@ -11,7 +11,7 @@ import { useAppStore } from "@/store/appStore";
 import { useCanvasStore, type ComponentNodeData } from "@/store/canvasStore";
 import { usePenStore } from "@/store/penStore";
 import { useSimulationStore } from "@/store/simulationStore";
-import { runSimulation } from "@/engine/simulator";
+import { simulateCanvas } from "@/lib/simulate";
 import { scoreDesign } from "@/scoring/scorer";
 import { PROBLEMS, getProblemById } from "@/data/problems";
 import { openReferenceSolution } from "@/lib/referenceSolution";
@@ -111,10 +111,8 @@ export function AppShell() {
     useSimulationStore.getState().setRunning(true);
     const failed = new Set(useSimulationStore.getState().failedNodeIds);
 
-    const requiredStorageGB = getProblemById(useAppStore.getState().selectedProblemId)?.requirements.storageGB ?? 0;
-
     setTimeout(() => {
-      const result = runSimulation(componentNodes, edges, config.requestsPerSec, failed, requiredStorageGB);
+      const result = simulateCanvas(componentNodes, edges, config.requestsPerSec, failed);
 
       const updates = new Map<string, Record<string, unknown>>();
       for (const [nodeId, metrics] of result.nodeMetrics) {
@@ -140,7 +138,7 @@ export function AppShell() {
     const { nodes, edges } = useCanvasStore.getState();
     const componentNodes = nodes.filter((n) => n.type !== "text") as Node<ComponentNodeData>[];
     if (componentNodes.length === 0) return;
-    const res = runSimulation(
+    const res = simulateCanvas(
       componentNodes,
       edges,
       useSimulationStore.getState().config.requestsPerSec,

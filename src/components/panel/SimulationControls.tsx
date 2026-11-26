@@ -9,7 +9,7 @@ import type { Node } from "@xyflow/react";
 import { useSimulationStore } from "@/store/simulationStore";
 import { useCanvasStore, type ComponentNodeData } from "@/store/canvasStore";
 import { useAppStore } from "@/store/appStore";
-import { runSimulation } from "@/engine/simulator";
+import { simulateCanvas } from "@/lib/simulate";
 import { getProblemById } from "@/data/problems";
 
 const PRESETS = [
@@ -103,7 +103,7 @@ export function SimulationControls({ onSimulate }: SimulationControlsProps) {
       const rps = Math.max(100, Math.min(500000, Math.round(peak * mult)));
 
       const failed = new Set(useSimulationStore.getState().failedNodeIds);
-      const res = runSimulation(componentNodes, edges, rps, failed);
+      const res = simulateCanvas(componentNodes, edges, rps, failed);
       const updates = new Map<string, Record<string, unknown>>();
       for (const [nid, m] of res.nodeMetrics) {
         updates.set(nid, { utilization: m.utilization, status: m.status, isBottleneck: m.isBottleneck });

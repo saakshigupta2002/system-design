@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { SimulationResult, SimulationConfig } from "@/types/simulation";
+import type { SimulationResult, SimulationConfig, AgentWorkload } from "@/types/simulation";
 import type { ScoreResult } from "@/types/scoring";
 
 interface SimulationState {
@@ -13,6 +13,9 @@ interface SimulationState {
   /** Time-series ramp: true while animating, and the current live load. */
   isRamping: boolean;
   liveRps: number | null;
+  /** Edits to the agent workload (steps, tokens) made in the Simulation tab.
+   *  Cleared when the problem changes. */
+  agentOverride: Partial<AgentWorkload>;
 
   setRunning: (running: boolean) => void;
   setConfig: (config: Partial<SimulationConfig>) => void;
@@ -23,6 +26,7 @@ interface SimulationState {
   clearFailed: () => void;
   setRamping: (ramping: boolean) => void;
   setLiveRps: (rps: number | null) => void;
+  setAgentOverride: (patch: Partial<AgentWorkload> | null) => void;
   reset: () => void;
 }
 
@@ -39,6 +43,7 @@ export const useSimulationStore = create<SimulationState>((set) => ({
   failedNodeIds: [],
   isRamping: false,
   liveRps: null,
+  agentOverride: {},
 
   setRunning: (running) => set({ isRunning: running }),
   setConfig: (config) =>
@@ -55,6 +60,8 @@ export const useSimulationStore = create<SimulationState>((set) => ({
   clearFailed: () => set({ failedNodeIds: [] }),
   setRamping: (ramping) => set({ isRamping: ramping }),
   setLiveRps: (rps) => set({ liveRps: rps }),
+  setAgentOverride: (patch) =>
+    set((s) => ({ agentOverride: patch === null ? {} : { ...s.agentOverride, ...patch } })),
   reset: () =>
     set({
       isRunning: false,
@@ -65,5 +72,6 @@ export const useSimulationStore = create<SimulationState>((set) => ({
       failedNodeIds: [],
       isRamping: false,
       liveRps: null,
+      agentOverride: {},
     }),
 }));

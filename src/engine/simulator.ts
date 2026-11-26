@@ -1,7 +1,16 @@
 import type { Node, Edge } from "@xyflow/react";
 import type { ComponentNodeData } from "@/store/canvasStore";
-import type { NodeMetrics, NodeStatus, SimulationResult } from "@/types/simulation";
-import { roleOf, SPLITTER_ROLES, OFF_PATH_ROLES, STORAGE_ROLES, type ComponentRole } from "@/data/roles";
+import type { AgentWorkload, NodeMetrics, NodeStatus, SimulationResult } from "@/types/simulation";
+import {
+  roleOf,
+  SPLITTER_ROLES,
+  OFF_PATH_ROLES,
+  STORAGE_ROLES,
+  MODEL_PATH_ROLES,
+  type ComponentRole,
+} from "@/data/roles";
+import { cacheHitRateOf } from "@/lib/aiConfig";
+import { applyModelCapacity, computeAgentMetrics, isReturnEdge, loopMultiplier } from "./agentSim";
 import {
   UTILIZATION_WARNING,
   UTILIZATION_CRITICAL,
@@ -63,13 +72,24 @@ const STORAGE_CAPACITY_GB: Partial<Record<ComponentRole, number>> = {
 };
 
 export function runSimulation(
-  nodes: Node<ComponentNodeData>[],
-  edges: Edge[],
+  nodesIn: Node<ComponentNodeData>[],
+  edgesIn: Edge[],
   requestsPerSec: number,
   failedNodeIds: Set<string> = new Set(),
   /** When set, the storage tier's capacity is checked against this volume. */
-  requiredStorageGB = 0
+  requiredStorageGB = 0,
+  /** When set, the design runs as an AI system: model nodes get token-quota
+   *  capacity, loop nodes multiply calls, and the result carries tokens,
+   *  cost and agent latency (see engine/agentSim.ts). */
+  agent?: AgentWorkload
 ): SimulationResult {
+  let nodes = nodesIn;
+  let edges = edgesIn;
+  if (agent) {
+    const rawMap = new Map(nodesIn.map((n) => [n.id, n]));
+    edges = edgesIn.filter((e) => !isReturnEdge(e, rawMap));
+    nodes = nodesIn.map((n) => applyModelCapacity(n, agent));
+  }
   const warnings: string[] = [];
   const nodeMetrics = new Map<string, NodeMetrics>();
   const adjacency = new Map<string, string[]>();
@@ -196,12 +216,17 @@ export function runSimulation(
     //   chained:  app → cache → db   (traffic out of a cache = misses only)
     //   parallel: app → cache, app → db  (storage siblings of a cache get
     //             misses only — the app checks the cache first)
-    const isCache = roleOf(data.componentId) === "cache";
+    // A semantic cache works the same way in front of the model path.
+    const hereRole = roleOf(data.componentId);
+    const isCache = hereRole === "cache" || hereRole === "semantic-cache";
     const hitRateOf = (d: ComponentNodeData | undefined) =>
-      Math.min(0.99, Math.max(0, d?.cacheHitRate ?? CACHE_HIT_RATE));
+      Math.min(0.99, Math.max(0, d ? cacheHitRateOf(d, CACHE_HIT_RATE) : CACHE_HIT_RATE));
     const cacheChild = children
       .map((id) => nodeMap.get(id))
       .find((n) => n && roleOf(n.data.componentId) === "cache");
+    const semanticCacheChild = children
+      .map((id) => nodeMap.get(id))
+      .find((n) => n && roleOf(n.data.componentId) === "semantic-cache");
 
     children.forEach((childId, i) => {
       let qpsToChild =
@@ -219,6 +244,17 @@ export function runSimulation(
         childRole !== "cache"
       ) {
         qpsToChild *= 1 - hitRateOf(cacheChild.data);
+      } else if (
+        semanticCacheChild &&
+        childRole &&
+        MODEL_PATH_ROLES.has(childRole) &&
+        childRole !== "semantic-cache"
+      ) {
+        qpsToChild *= 1 - hitRateOf(semanticCacheChild.data);
+      }
+      // Agent loop: each task makes several model and tool calls.
+      if (agent && childData) {
+        qpsToChild *= loopMultiplier(data.componentId, childData.componentId, agent);
       }
       const flowKey = `${nodeId}→${childId}`;
       edgeFlows.set(flowKey, (edgeFlows.get(flowKey) ?? 0) + qpsToChild);
@@ -364,6 +400,9 @@ export function runSimulation(
     storageOk,
     timestamp: Date.now(),
     warnings,
+    agent: agent
+      ? computeAgentMetrics(nodes, uniqueEdges, nodeMetrics, agent, requestsPerSec)
+      : undefined,
   };
 }
 
