@@ -57,6 +57,9 @@ const STORAGE_CAPACITY_GB: Partial<Record<ComponentRole, number>> = {
   "geospatial-index": 10_000,
   "sql-db": 5_000,
   cache: 100,
+  "long-term-memory": 5_000,
+  "action-ledger": 5_000,
+  "session-store": 100,
 };
 
 export function runSimulation(

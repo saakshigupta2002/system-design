@@ -12,6 +12,7 @@ import {
 } from "@xyflow/react";
 import { useSimulationStore } from "./simulationStore";
 import { computeLayeredPositions } from "@/lib/autoLayout";
+import type { ModelTier, ToolAccess, Isolation } from "@/types/component";
 
 export interface ComponentNodeData {
   componentId: string;
@@ -24,6 +25,13 @@ export interface ComponentNodeData {
   scalable: boolean;
   /** Cache nodes only: fraction of lookups served from memory (0–1). */
   cacheHitRate?: number;
+  /** Agentic settings (see AiNodeConfig): LLM tier, tool access, tenant
+   *  isolation and the agent's step cap. Unset falls back to the component's
+   *  defaults via lib/aiConfig.ts. */
+  modelTier?: ModelTier;
+  toolAccess?: ToolAccess;
+  isolation?: Isolation;
+  maxSteps?: number;
   utilization?: number;
   status?: string;
   isBottleneck?: boolean;

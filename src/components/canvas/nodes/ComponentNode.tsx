@@ -21,6 +21,7 @@ const CATEGORY_COLORS: Record<string, { border: string; icon: string }> = {
   aws: { border: "border-zinc-700", icon: "text-orange-400" },
   gcp: { border: "border-zinc-700", icon: "text-sky-400" },
   ai: { border: "border-zinc-700", icon: "text-fuchsia-400" },
+  agent: { border: "border-zinc-700", icon: "text-violet-400" },
   saas: { border: "border-zinc-700", icon: "text-teal-400" },
 };
 

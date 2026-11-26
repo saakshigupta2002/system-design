@@ -1,7 +1,7 @@
 import type { Node, Edge } from "@xyflow/react";
 import { PROBLEMS, getProblemById } from "@/data/problems";
 import { getComponentById } from "@/data/components";
-import { useCanvasStore, type ComponentNodeData } from "@/store/canvasStore";
+import { useCanvasStore, type ComponentNodeData, type CustomEdgeData } from "@/store/canvasStore";
 import type { ReferenceSolution } from "@/types/problem";
 
 /**
@@ -48,17 +48,21 @@ export function openSolutionOnCanvas(
 ): boolean {
   if (!solution || solution.nodes.length === 0) return false;
 
-  const nodeIdMap = new Map<string, string>(); // componentId -> first node id
-  const posMap = new Map<string, { x: number; y: number }>(); // componentId -> center
+  // A node is addressed by its `id` when it has one, else by componentId
+  // (first node wins, exact match: no prefix collisions like "app" vs
+  // "app-server").
+  const nodeIdMap = new Map<string, string>(); // key -> canvas node id
+  const posMap = new Map<string, { x: number; y: number }>(); // key -> center
   const refNodes: Node<ComponentNodeData>[] = [];
 
   solution.nodes.forEach((ref, index) => {
     const comp = getComponentById(ref.componentId);
     if (!comp) return;
+    const key = ref.id ?? ref.componentId;
     const nodeId = `${comp.id}-ref-${index}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    if (!nodeIdMap.has(ref.componentId)) {
-      nodeIdMap.set(ref.componentId, nodeId);
-      posMap.set(ref.componentId, { x: ref.x + NODE_W / 2, y: ref.y + NODE_H / 2 });
+    if (!nodeIdMap.has(key)) {
+      nodeIdMap.set(key, nodeId);
+      posMap.set(key, { x: ref.x + NODE_W / 2, y: ref.y + NODE_H / 2 });
     }
     refNodes.push({
       id: nodeId,
@@ -66,13 +70,14 @@ export function openSolutionOnCanvas(
       position: { x: ref.x, y: ref.y },
       data: {
         componentId: comp.id,
-        label: comp.label,
+        label: ref.label ?? comp.label,
         icon: comp.icon,
         category: comp.category,
-        replicas: 1,
+        replicas: ref.replicas ?? 1,
         maxQPS: comp.maxQPS,
         latencyMs: comp.latencyMs,
         scalable: comp.scalable,
+        ...(ref.config ?? {}),
       },
     });
   });
@@ -85,6 +90,8 @@ export function openSolutionOnCanvas(
     const tPos = posMap.get(ref.target);
     if (sourceId && targetId && sPos && tPos) {
       const { sourceHandle, targetHandle } = pickHandles(sPos, tPos);
+      const data: CustomEdgeData = { label: "", protocol: "http", async: ref.async ?? false };
+      if (ref.weight !== undefined) data.weight = ref.weight;
       refEdges.push({
         id: `e-${sourceId}-${targetId}`,
         source: sourceId,
@@ -92,6 +99,7 @@ export function openSolutionOnCanvas(
         sourceHandle,
         targetHandle,
         type: "animated",
+        data,
       });
     }
   }

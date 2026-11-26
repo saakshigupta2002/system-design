@@ -16,6 +16,7 @@ const CATEGORY_STROKE: Record<string, string> = {
   aws: "#fb923c",
   gcp: "#38bdf8",
   ai: "#e879f9",
+  agent: "#a78bfa",
   saas: "#2dd4bf",
 };
 

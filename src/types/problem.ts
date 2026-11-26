@@ -1,3 +1,5 @@
+import type { AiNodeConfig } from "@/types/component";
+
 export interface ProblemRequirements {
   readsPerSec: number;
   writesPerSec: number;
@@ -11,9 +13,32 @@ export interface ProblemHint {
   content: string;
 }
 
+/** One box in a reference diagram. Give it an `id` when the same component
+ *  appears twice (a small and a large LLM); edges then point at the id. */
+export interface ReferenceNode {
+  componentId: string;
+  x: number;
+  y: number;
+  id?: string;
+  label?: string;
+  replicas?: number;
+  /** Agentic settings the box opens with (tier, tool access, step cap). */
+  config?: AiNodeConfig;
+}
+
+export interface ReferenceEdge {
+  /** A node `id`, or a componentId when that node has no id. */
+  source: string;
+  target: string;
+  /** Routing share out of a splitter (gateway, model gateway). */
+  weight?: number;
+  /** Hand-off that the user does not wait for. */
+  async?: boolean;
+}
+
 export interface ReferenceSolution {
-  nodes: Array<{ componentId: string; x: number; y: number }>;
-  edges: Array<{ source: string; target: string }>;
+  nodes: ReferenceNode[];
+  edges: ReferenceEdge[];
 }
 
 /** A valid alternative approach to a problem — there's rarely one right answer.

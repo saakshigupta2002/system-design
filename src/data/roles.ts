@@ -60,6 +60,45 @@ export type ComponentRole =
   | "agent-orchestrator"
   | "mcp-server"
   | "guardrails"
+  | "reranker"
+  | "document-parser"
+  | "speech-models"
+  | "on-device-model"
+  | "tool-gateway"
+  | "workflow-engine"
+  | "model-gateway"
+  | "semantic-cache"
+  | "retrieval-service"
+  | "policy-engine"
+  | "approval-service"
+  | "confidence-router"
+  | "output-verifier"
+  | "code-sandbox"
+  | "browser-sandbox"
+  | "egress-proxy"
+  | "agent-gateway"
+  | "experiment-router"
+  | "speech-pipeline"
+  | "session-store"
+  | "long-term-memory"
+  | "action-ledger"
+  | "usage-ledger"
+  | "eval-pipeline"
+  | "prompt-registry"
+  | "llm-tracing"
+  | "trace-replay"
+  | "audit-log"
+  | "feature-flags"
+  | "feedback-labels"
+  | "secrets-manager"
+  | "control-plane"
+  | "retention-erasure"
+  | "reviewer-console"
+  | "external-api"
+  | "data-source"
+  | "webhook-api"
+  | "waf"
+  | "ci-cd-pipeline"
   | "custom";
 
 /**
@@ -115,6 +154,47 @@ export const COMPONENT_ROLE: Record<string, ComponentRole> = {
   "mcp-server": "mcp-server",
   guardrails: "guardrails",
   custom: "custom",
+
+  // ── Agentic building blocks (role === id) ──
+  "reranker": "reranker",
+  "document-parser": "document-parser",
+  "speech-models": "speech-models",
+  "on-device-model": "on-device-model",
+  "tool-gateway": "tool-gateway",
+  "workflow-engine": "workflow-engine",
+  "model-gateway": "model-gateway",
+  "semantic-cache": "semantic-cache",
+  "retrieval-service": "retrieval-service",
+  "policy-engine": "policy-engine",
+  "approval-service": "approval-service",
+  "confidence-router": "confidence-router",
+  "output-verifier": "output-verifier",
+  "code-sandbox": "code-sandbox",
+  "browser-sandbox": "browser-sandbox",
+  "egress-proxy": "egress-proxy",
+  "agent-gateway": "agent-gateway",
+  "experiment-router": "experiment-router",
+  "speech-pipeline": "speech-pipeline",
+  "session-store": "session-store",
+  "long-term-memory": "long-term-memory",
+  "action-ledger": "action-ledger",
+  "usage-ledger": "usage-ledger",
+  "eval-pipeline": "eval-pipeline",
+  "prompt-registry": "prompt-registry",
+  "llm-tracing": "llm-tracing",
+  "trace-replay": "trace-replay",
+  "audit-log": "audit-log",
+  "feature-flags": "feature-flags",
+  "feedback-labels": "feedback-labels",
+  "secrets-manager": "secrets-manager",
+  "control-plane": "control-plane",
+  "retention-erasure": "retention-erasure",
+  "reviewer-console": "reviewer-console",
+  "external-api": "external-api",
+  "data-source": "data-source",
+  "webhook-api": "webhook-api",
+  "waf": "waf",
+  "ci-cd-pipeline": "ci-cd-pipeline",
 
   // ── AWS ──
   "aws-route53": "dns",
@@ -222,6 +302,12 @@ export const SPLITTER_ROLES = new Set<ComponentRole>([
   "dns",
   "reverse-proxy",
   "origin-shield",
+  // Agentic routers send each request down one branch, by weight: the model
+  // gateway picks a model (and fails over), the experiment router picks a
+  // variant, the confidence router sends the unsure share to a person.
+  "model-gateway",
+  "experiment-router",
+  "confidence-router",
 ]);
 
 /** Roles that take work off the synchronous request path: observability and
@@ -230,6 +316,15 @@ export const OFF_PATH_ROLES = new Set<ComponentRole>([
   "monitoring",
   "message-queue",
   "pub-sub",
+  // Agentic operate pieces: written after the answer, never waited on.
+  "llm-tracing",
+  "audit-log",
+  "usage-ledger",
+  "eval-pipeline",
+  "feedback-labels",
+  "trace-replay",
+  "retention-erasure",
+  "ci-cd-pipeline",
 ]);
 
 /** Storage roles, for polyglot-persistence and storage-sizing checks. */
@@ -245,6 +340,35 @@ export const STORAGE_ROLES = new Set<ComponentRole>([
   "data-warehouse",
   "vector-db",
   "geospatial-index",
+  "session-store",
+  "long-term-memory",
+  "action-ledger",
+]);
+
+/** Roles that call a language model (or stand in front of one). */
+export const MODEL_ROLES = new Set<ComponentRole>([
+  "llm",
+  "model-server",
+  "on-device-model",
+]);
+
+/** Roles an agent runtime calls once per tool call. */
+export const TOOL_ROLES = new Set<ComponentRole>([
+  "tool-gateway",
+  "mcp-server",
+  "code-sandbox",
+  "browser-sandbox",
+  "retrieval-service",
+  "external-api",
+  "agent-gateway",
+]);
+
+/** Roles on the model path: called once per agent step. */
+export const MODEL_PATH_ROLES = new Set<ComponentRole>([
+  ...MODEL_ROLES,
+  "model-gateway",
+  "semantic-cache",
+  "experiment-router",
 ]);
 
 /** Relational vs non-relational primary datastores, for DB-scaling checks. */

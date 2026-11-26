@@ -34,6 +34,7 @@ const CATEGORY_ACCENT: Record<string, string> = {
   aws: "text-orange-400",
   gcp: "text-sky-400",
   ai: "text-fuchsia-400",
+  agent: "text-violet-400",
   saas: "text-teal-400",
 };
 

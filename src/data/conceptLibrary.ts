@@ -1,4 +1,5 @@
 import { roleOf } from "./roles";
+import { AGENTIC_CONCEPTS } from "./agenticConcepts";
 
 export interface ComponentConcept {
   componentId: string;
@@ -1086,6 +1087,7 @@ export const CONCEPT_LIBRARY: Record<string, ComponentConcept> = {
       "LaunchDarkly processes 30+ trillion feature flag evaluations per month for enterprise customers",
     ],
   },
+  ...AGENTIC_CONCEPTS,
 };
 
 export function getConceptByComponentId(componentId: string): ComponentConcept | undefined {
