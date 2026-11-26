@@ -53,6 +53,24 @@ export function tradeoffCardTitle(cardId: string): string | undefined {
 // Feedback keyword → canonical role with a concept entry, so the score can offer
 // a "Concept" link explaining when/why to use the component it's nudging toward.
 const CONCEPT_RULES: { keywords: string[]; role: string }[] = [
+  // Agentic pieces first: their names contain generic words (gateway, cache).
+  { keywords: ["guardrail"], role: "guardrails" },
+  { keywords: ["tool gateway"], role: "tool-gateway" },
+  { keywords: ["policy engine"], role: "policy-engine" },
+  { keywords: ["approval service", "approval"], role: "approval-service" },
+  { keywords: ["action ledger", "idempotency"], role: "action-ledger" },
+  { keywords: ["egress"], role: "egress-proxy" },
+  { keywords: ["workflow engine", "durable"], role: "workflow-engine" },
+  { keywords: ["model gateway", "fallback"], role: "model-gateway" },
+  { keywords: ["semantic cache", "prompt prefix"], role: "semantic-cache" },
+  { keywords: ["eval pipeline", "eval gate", "golden set"], role: "eval-pipeline" },
+  { keywords: ["llm tracing", "trace replay"], role: "llm-tracing" },
+  { keywords: ["audit log"], role: "audit-log" },
+  { keywords: ["erasure"], role: "retention-erasure" },
+  { keywords: ["output verifier"], role: "output-verifier" },
+  { keywords: ["sandbox"], role: "code-sandbox" },
+  { keywords: ["max steps", "step cap"], role: "agent-orchestrator" },
+  { keywords: ["token quota", "quota units"], role: "llm" },
   { keywords: ["cache", "redis", "memcached"], role: "cache" },
   { keywords: ["load balancer", "load-balancer"], role: "load-balancer" },
   { keywords: ["message queue", "queue", "kafka", "async"], role: "message-queue" },

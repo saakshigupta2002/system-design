@@ -1,5 +1,6 @@
 import type { Problem } from "./problem";
 import type { SimulationResult } from "./simulation";
+import type { AgentTestResult } from "@/engine/agentTests";
 
 /** Optional problem context threaded into the scoring rules. When a built-in
  *  problem is selected, the scorer simulates the design at the problem's
@@ -12,6 +13,8 @@ export interface ScoreContext {
   sim?: SimulationResult;
   /** reads/sec + writes/sec from the problem requirements. */
   requiredLoad?: number;
+  /** Agentic designs: the agent test results the rubric is built from. */
+  agentTests?: AgentTestResult[];
 }
 
 export interface CategoryScore {
@@ -23,6 +26,8 @@ export interface CategoryScore {
 }
 
 export interface ScoreResult {
+  /** Which rubric graded the design. */
+  rubric?: "classic" | "agentic";
   total: number; // 0-100
   categories: CategoryScore[];
   verdict: string;

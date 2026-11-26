@@ -26,6 +26,11 @@ const CATEGORY_GUIDE: Record<string, CategoryGuide> = {
   Latency: { tip: "Cache before the DB, cut request hops, and push static content to a CDN.", drillCategory: "optimization" },
   "Cost Efficiency": { tip: "Right-size components and use caching to avoid over-provisioning.", drillCategory: "optimization" },
   "Trade-offs": { tip: "Separate read/write paths and reason about consistency choices.", drillCategory: "consistency" },
+  "Inference & Scale": { tip: "Check model quotas at peak, route easy steps to a small model and queue long runs.", drillCategory: "scale" },
+  Reliability: { tip: "Add a model gateway with a fallback, a workflow engine for long runs and an action ledger.", drillCategory: "failure" },
+  "Cost & Latency": { tip: "Cache the prompt prefix, cap agent steps, stream tokens and price one task end to end.", drillCategory: "optimization" },
+  "Security & Safety": { tip: "Guardrails inline, every tool behind a tool gateway and policy engine, egress allowlist, approvals.", drillCategory: "security" },
+  "Evals & Operations": { tip: "Add an eval gate with a golden set, LLM tracing, an audit log and a feedback loop.", drillCategory: undefined },
   "Deep-Dive": { tip: "Use the Deep Dive tab to define APIs, the data model, and a consistency choice.", drillCategory: undefined },
 };
 

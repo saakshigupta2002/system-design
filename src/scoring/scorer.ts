@@ -4,7 +4,9 @@ import type { ScoreResult, ScoreContext } from "@/types/scoring";
 import type { Problem } from "@/types/problem";
 import type { DeepDiveEntry } from "@/types/deepDive";
 import { runSimulation } from "@/engine/simulator";
-import { agentWorkloadFor } from "@/lib/agentWorkload";
+import { agentWorkloadFor, hasAiNodes, isAgenticProblem } from "@/lib/agentWorkload";
+import { runAgentTests } from "@/engine/agentTests";
+import { scoreAgentic } from "./rules/agentic";
 import { scoreScalability } from "./rules/scalability";
 import { scoreAvailability } from "./rules/availability";
 import { scoreLatency } from "./rules/latency";
@@ -45,33 +47,50 @@ export function scoreDesign(
     };
   }
 
+  // Which rubric: agentic problems (or, with no problem, a canvas that holds
+  // a model) are graded on the agentic rubric; everything else on the classic.
+  const agentic = isAgenticProblem(problem) || (!problem && hasAiNodes(nodes));
+
   // Build problem context: simulate at the required load so rules can check
   // "does this actually meet the SLA / sustain the traffic this problem asks
   // for?" rather than just "is a cache present?".
   let ctx: ScoreContext | undefined;
-  if (problem) {
-    const requiredLoad = Math.max(
-      1,
-      problem.requirements.readsPerSec + problem.requirements.writesPerSec
-    );
+  const workload = agentWorkloadFor(problem, nodes);
+  if (problem || agentic) {
+    const requiredLoad = problem
+      ? Math.max(problem.kind === "agentic" ? 0.01 : 1, problem.requirements.readsPerSec + problem.requirements.writesPerSec)
+      : 1;
     const sim = runSimulation(
       nodes,
       edges,
       requiredLoad,
       new Set(),
-      problem.requirements.storageGB,
-      agentWorkloadFor(problem, nodes)
+      problem?.requirements.storageGB ?? 0,
+      workload
     );
     ctx = { problem, sim, requiredLoad };
+    if (agentic && workload) {
+      ctx.agentTests = runAgentTests({
+        nodes,
+        edges,
+        problem,
+        rps: requiredLoad,
+        workload,
+        storageGB: problem?.requirements.storageGB ?? 0,
+      });
+    }
   }
 
-  const categories = [
-    scoreScalability(nodes, edges, ctx),
-    scoreAvailability(nodes, edges, ctx),
-    scoreLatency(nodes, edges, ctx),
-    scoreCost(nodes, edges, ctx),
-    scoreTradeoffs(nodes, edges, ctx),
-  ];
+  const categories =
+    agentic && ctx
+      ? scoreAgentic(nodes, edges, ctx, ctx.agentTests ?? [])
+      : [
+          scoreScalability(nodes, edges, ctx),
+          scoreAvailability(nodes, edges, ctx),
+          scoreLatency(nodes, edges, ctx),
+          scoreCost(nodes, edges, ctx),
+          scoreTradeoffs(nodes, edges, ctx),
+        ];
 
   // Clamp each category score to [0, maxScore]
   for (const c of categories) {
@@ -108,5 +127,5 @@ export function scoreDesign(
       ? "Outstanding system design! All criteria met."
       : `${totalFeedback.length} suggestion${totalFeedback.length > 1 ? "s" : ""} for improvement.`;
 
-  return { total, categories, verdict, verdictColor, summary };
+  return { rubric: agentic ? "agentic" : "classic", total, categories, verdict, verdictColor, summary };
 }

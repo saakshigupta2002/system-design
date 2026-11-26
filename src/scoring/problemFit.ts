@@ -3,6 +3,7 @@ import type { ComponentNodeData } from "@/store/canvasStore";
 import type { CategoryScore } from "@/types/scoring";
 import type { Problem } from "@/types/problem";
 import { roleOf, rolesPresent, DATABASE_ROLES, type ComponentRole } from "@/data/roles";
+import { detectAgenticAntiPatterns } from "./rules/agentic";
 
 /**
  * Per-problem fit. Generic rules ("add a cache") apply everywhere; this layer
@@ -107,10 +108,17 @@ export function scoreProblemFit(
   }
 
   // Workload anti-patterns (8 pts; -2 each)
-  const antiPatterns = detectAntiPatterns(problem, userRoles);
+  const antiPatterns =
+    problem.kind === "agentic"
+      ? detectAgenticAntiPatterns(nodes, problem.requirements.readsPerSec + problem.requirements.writesPerSec)
+      : detectAntiPatterns(problem, userRoles);
   score += Math.max(0, ANTIPATTERN_POINTS - antiPatterns.length * 2);
   if (antiPatterns.length === 0) {
-    passed.push("No workload anti-patterns for this problem's read/write profile");
+    passed.push(
+      problem.kind === "agentic"
+        ? "No agentic anti-patterns (unguarded model, ungated tools, unevaluated agent)"
+        : "No workload anti-patterns for this problem's read/write profile"
+    );
   } else {
     feedback.push(...antiPatterns);
   }
