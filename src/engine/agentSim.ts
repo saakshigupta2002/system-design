@@ -255,7 +255,13 @@ export function computeAgentMetrics(
     const toLoop = fromEntry.get(loop.id) ?? lat(loop.id);
     // One step: the model path, then the tool calls, out of the loop node.
     const viaModel = longestFrom([loop.id], edges, nodeMap, metrics, (c) => MODEL_PATH_ROLES.has(roleOf(c)), true);
-    const modelStepMs = Math.max(0, ...modelNodes.map((n) => viaModel.get(n.id) ?? 0));
+    // Average over the models by the share of calls each one serves (a
+    // gateway sending 75% to a fast model makes the typical step fast).
+    const totalCalls = models.reduce((s, m) => s + m.callsPerSec, 0);
+    const modelStepMs =
+      totalCalls > 0
+        ? models.reduce((s, m) => s + (m.callsPerSec / totalCalls) * (viaModel.get(m.nodeId) ?? 0), 0)
+        : Math.max(0, ...modelNodes.map((n) => viaModel.get(n.id) ?? 0));
     const viaTools = longestFrom([loop.id], edges, nodeMap, metrics, (c) => !MODEL_PATH_ROLES.has(roleOf(c)), true);
     const toolMs = Math.max(0, ...viaTools.values());
     taskTimeMs = toLoop + w.stepsPerTask * (modelStepMs + w.toolCallsPerStep * toolMs);

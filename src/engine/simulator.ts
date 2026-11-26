@@ -7,6 +7,7 @@ import {
   OFF_PATH_ROLES,
   STORAGE_ROLES,
   MODEL_PATH_ROLES,
+  SIDE_CALL_ROLES,
   type ComponentRole,
 } from "@/data/roles";
 import { cacheHitRateOf } from "@/lib/aiConfig";
@@ -206,8 +207,16 @@ export function runSimulation(
     // Failed children are excluded from a splitter's distribution, so a load
     // balancer / gateway reroutes their share onto the survivors — which is
     // exactly what surfaces a new bottleneck when a node dies.
+    // In an AI design a router's side calls (auth check, guardrail, policy,
+    // tracing) see every request; only the real routes share the traffic.
+    const isSideCall = (childId: string) => {
+      const cid = nodeMap.get(childId)?.data.componentId;
+      return !!agent && !!cid && SIDE_CALL_ROLES.has(roleOf(cid));
+    };
     const childWeights = children.map((childId) =>
-      failedNodeIds.has(childId) ? 0 : weightByPair.get(`${nodeId}→${childId}`) ?? 1
+      failedNodeIds.has(childId) || isSideCall(childId)
+        ? 0
+        : weightByPair.get(`${nodeId}→${childId}`) ?? 1
     );
     const totalWeight = childWeights.reduce((sum, w) => sum + w, 0);
 
@@ -230,7 +239,7 @@ export function runSimulation(
 
     children.forEach((childId, i) => {
       let qpsToChild =
-        isSplitter && totalWeight > 0
+        isSplitter && totalWeight > 0 && !isSideCall(childId)
           ? (outputQPS * childWeights[i]) / totalWeight
           : outputQPS; // fan-out: full traffic to each child
       const childData = nodeMap.get(childId)?.data;

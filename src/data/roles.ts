@@ -327,6 +327,24 @@ export const OFF_PATH_ROLES = new Set<ComponentRole>([
   "ci-cd-pipeline",
 ]);
 
+/** Roles a router calls on the side for every request (check, record,
+ *  decide) rather than routing to. Used in AI designs, where a gateway wired
+ *  to the identity provider must not send it half the traffic. */
+export const SIDE_CALL_ROLES = new Set<ComponentRole>([
+  "auth-service",
+  "rate-limiter",
+  "guardrails",
+  "policy-engine",
+  "secrets-manager",
+  "feature-flags",
+  "prompt-registry",
+  "monitoring",
+  "llm-tracing",
+  "audit-log",
+  "usage-ledger",
+  "control-plane",
+]);
+
 /** Storage roles, for polyglot-persistence and storage-sizing checks. */
 export const STORAGE_ROLES = new Set<ComponentRole>([
   "cache",

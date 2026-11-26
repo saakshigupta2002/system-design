@@ -139,6 +139,22 @@ describe("agent simulation", () => {
     expect(a.taskTimeMs).toBeGreaterThan(5 * 5000);
   });
 
+  it("a router's side calls see every request in an AI design", () => {
+    const gw = makeNode("gw", "api-gateway");
+    const auth = makeNode("auth", "auth-service");
+    const app = makeNode("app", "app-server");
+    const res = runSimulation(
+      [client, gw, auth, app, withData(llm, { replicas: 2 })],
+      [makeEdge("c", "gw"), makeEdge("gw", "auth"), makeEdge("gw", "app"), makeEdge("app", "m")],
+      10,
+      new Set(),
+      0,
+      { ...W, stepsPerTask: 1 }
+    );
+    expect(res.nodeMetrics.get("auth")?.incomingQPS).toBeCloseTo(10);
+    expect(res.nodeMetrics.get("app")?.incomingQPS).toBeCloseTo(10);
+  });
+
   it("a classic run carries no agent metrics", () => {
     const res = runSimulation([client, makeNode("app", "app-server")], [makeEdge("c", "app")], 100);
     expect(res.agent).toBeUndefined();
