@@ -53,7 +53,8 @@ async function callAnthropic(model: string, apiKey: string, system: string, mess
     },
     body: JSON.stringify({
       model,
-      max_tokens: 1024,
+      // Current Claude models think by default; leave room for the answer.
+      max_tokens: 16000,
       system,
       messages: messages.map((m) => ({ role: m.role, content: m.content })),
     }),

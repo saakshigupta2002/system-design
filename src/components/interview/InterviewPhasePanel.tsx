@@ -7,6 +7,7 @@ import { getProblemById } from "@/data/problems";
 import { getInterviewData } from "@/data/interviewData";
 import type { ProblemInterviewData } from "@/data/interviewData";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { AGENTIC_GUIDE, AgentEstimation } from "./AgenticGuide";
 import {
   ClipboardList,
   Calculator,
@@ -136,6 +137,8 @@ const ENTITY_TYPE_COLOR: Record<string, string> = {
   nosql: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
   cache: "border-rose-500/30 bg-rose-500/10 text-rose-300",
   search: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+  vector: "border-violet-500/30 bg-violet-500/10 text-violet-300",
+  object: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
 };
 
 /** Section header used by the data-backed reference blocks. */
@@ -192,6 +195,14 @@ function RequirementsGuide({ problem, data }: GuideProps) {
           </p>
         </div>
       )}
+      {problem?.kind === "agentic" ? (
+        <>
+          <GuideItem title="First 30 seconds: what makes it hard" items={AGENTIC_GUIDE.hard} />
+          <GuideItem title="Functional: what it may do on its own" items={AGENTIC_GUIDE.functional} />
+          <GuideItem title="Non-functional: how safe, fast and cheap" items={AGENTIC_GUIDE.nonFunctional} />
+        </>
+      ) : (
+        <>
       <GuideItem
         title="Functional requirements — what it must DO"
         items={[
@@ -209,6 +220,8 @@ function RequirementsGuide({ problem, data }: GuideProps) {
           "Durability, security, geographic distribution?",
         ]}
       />
+        </>
+      )}
       {problem && problem.constraints.length > 0 && (
         <GuideItem title="Key constraints" items={problem.constraints} />
       )}
@@ -216,7 +229,7 @@ function RequirementsGuide({ problem, data }: GuideProps) {
   );
 }
 
-function CoreEntitiesGuide({ data }: GuideProps) {
+function CoreEntitiesGuide({ problem, data }: GuideProps) {
   return (
     <>
       {data && data.dataModel.length > 0 && (
@@ -231,6 +244,9 @@ function CoreEntitiesGuide({ data }: GuideProps) {
           </div>
         </div>
       )}
+      {problem?.kind === "agentic" ? (
+        <GuideItem title="List the core entities" items={AGENTIC_GUIDE.entities} />
+      ) : (
       <GuideItem
         title="List the core entities"
         items={[
@@ -240,6 +256,7 @@ function CoreEntitiesGuide({ data }: GuideProps) {
           "Just the nouns for now — fields and schema come later",
         ]}
       />
+      )}
       <div className="rounded-md border border-zinc-700 bg-zinc-800 px-2.5 py-2">
         <p className="text-[10px] font-semibold text-zinc-500">WHY</p>
         <p className="mt-0.5 text-xs text-zinc-400">
@@ -254,7 +271,8 @@ function CoreEntitiesGuide({ data }: GuideProps) {
 function EstimationGuide({ problem, data }: GuideProps) {
   return (
     <>
-      {problem && (
+      {problem?.kind === "agentic" && <AgentEstimation problem={problem} />}
+      {problem && problem.kind !== "agentic" && (
         <div className="space-y-1.5">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
             Given numbers
@@ -291,6 +309,9 @@ function EstimationGuide({ problem, data }: GuideProps) {
           ))}
         </div>
       )}
+      {problem?.kind === "agentic" ? (
+        <GuideItem title="Estimate" items={AGENTIC_GUIDE.estimate} />
+      ) : (
       <GuideItem
         title="Estimate"
         items={[
@@ -302,6 +323,7 @@ function EstimationGuide({ problem, data }: GuideProps) {
           "Number of servers: QPS / single-server capacity",
         ]}
       />
+      )}
       <div className="rounded-md border border-cyan-500/30 bg-cyan-500/[0.06] px-2.5 py-2">
         <p className="text-[10px] font-semibold text-cyan-400">CHECK YOUR MATH</p>
         <p className="mt-0.5 text-xs text-zinc-300">
@@ -313,7 +335,7 @@ function EstimationGuide({ problem, data }: GuideProps) {
   );
 }
 
-function APIDesignGuide({ data }: GuideProps) {
+function APIDesignGuide({ problem, data }: GuideProps) {
   return (
     <>
       {data && data.referenceAPIs.length > 0 && (
@@ -332,6 +354,9 @@ function APIDesignGuide({ data }: GuideProps) {
           ))}
         </div>
       )}
+      {problem?.kind === "agentic" ? (
+        <GuideItem title="Define your APIs and tools" items={AGENTIC_GUIDE.api} />
+      ) : (
       <GuideItem
         title="Define your APIs"
         items={[
@@ -342,6 +367,7 @@ function APIDesignGuide({ data }: GuideProps) {
           "Define error responses and status codes",
         ]}
       />
+      )}
       <div className="rounded-md border border-zinc-700 bg-zinc-800 px-2.5 py-2">
         <p className="text-[10px] font-semibold text-zinc-500">TIP</p>
         <p className="mt-0.5 text-xs text-zinc-400">
@@ -359,7 +385,7 @@ function APIDesignGuide({ data }: GuideProps) {
   );
 }
 
-function DataModelGuide({ data }: GuideProps) {
+function DataModelGuide({ problem, data }: GuideProps) {
   return (
     <>
       {data && data.dataModel.length > 0 && (
@@ -389,6 +415,9 @@ function DataModelGuide({ data }: GuideProps) {
           ))}
         </div>
       )}
+      {problem?.kind === "agentic" ? (
+        <GuideItem title="Design your data model" items={AGENTIC_GUIDE.data} />
+      ) : (
       <GuideItem
         title="Design your data model"
         items={[
@@ -399,6 +428,7 @@ function DataModelGuide({ data }: GuideProps) {
           "Think about indexing strategy",
         ]}
       />
+      )}
       <div className="rounded-md border border-zinc-700 bg-zinc-800 px-2.5 py-2">
         <p className="text-[10px] font-semibold text-zinc-500">TIP</p>
         <p className="mt-0.5 text-xs text-zinc-400">
@@ -443,6 +473,9 @@ function DeepDiveGuide({ problem, data }: GuideProps) {
           ))}
         </div>
       )}
+      {problem?.kind === "agentic" ? (
+        <GuideItem title="Topics to explore (the agent test families)" items={AGENTIC_GUIDE.deepDive} />
+      ) : (
       <GuideItem
         title="Topics to explore"
         items={[
@@ -454,6 +487,7 @@ function DeepDiveGuide({ problem, data }: GuideProps) {
           "Security considerations (auth, encryption, rate limiting)",
         ]}
       />
+      )}
       {problem && problem.hints.length > 0 && (
         <div className="space-y-1.5">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">

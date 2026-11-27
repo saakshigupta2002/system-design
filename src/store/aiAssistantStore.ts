@@ -17,7 +17,7 @@ export const PROVIDER_LABELS: Record<AiProvider, string> = {
 /** Suggested model ids per provider. Users can also type a custom id, since
  *  provider model names change over time. */
 export const PROVIDER_MODELS: Record<AiProvider, string[]> = {
-  anthropic: ["claude-sonnet-4-6", "claude-opus-4-8", "claude-haiku-4-5-20251001"],
+  anthropic: ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
   openai: ["gpt-4o", "gpt-4o-mini", "o3-mini"],
   google: ["gemini-2.0-flash", "gemini-1.5-pro", "gemini-1.5-flash"],
 };

@@ -15,6 +15,11 @@ const SYSTEM =
   "Critique their API design, data model and partition-key choices, and especially their consistency model and its justification. " +
   "Be concise and specific: call out what's solid, the biggest gaps, and concrete improvements. Use short bullet points, no preamble.";
 
+/** Extra review focus for agentic problems: tools are part of the API. */
+const AGENTIC_REVIEW =
+  " This is an agentic system: also judge the tool contracts the model sees (scope, read or write, input schema), " +
+  "idempotency keys on actions, where run state and memory live, and whether personal data reaches prompts or traces.";
+
 export function buildDeepDiveReviewPrompt(problem: Problem, entry: DeepDiveEntry): { system: string; user: string } {
   const apis = (entry.apis ?? []).filter((a) => a.path.trim());
   const entities = (entry.entities ?? []).filter((e) => e.name.trim());
@@ -35,7 +40,7 @@ export function buildDeepDiveReviewPrompt(problem: Problem, entry: DeepDiveEntry
     "",
     "Review my decisions for this problem.",
   ];
-  return { system: SYSTEM, user: lines.join("\n") };
+  return { system: SYSTEM + (problem.kind === "agentic" ? AGENTIC_REVIEW : ""), user: lines.join("\n") };
 }
 
 /** Call the configured provider to review the deep-dive entry. Throws on key/API errors. */

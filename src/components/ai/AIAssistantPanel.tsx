@@ -1,5 +1,8 @@
 "use client";
 
+import type { Node } from "@xyflow/react";
+import { agenticContextLines } from "@/lib/agentContext";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   X,
@@ -82,6 +85,7 @@ function buildSystemPrompt(): string {
     `Components: ${componentList}`,
     `Connections: ${edgeList}`,
   );
+  lines.push(...agenticContextLines(problem, componentNodes as Node<ComponentNodeData>[], edges));
   if (scoreResult) {
     lines.push(
       `Latest score: ${scoreResult.total}/100 (${scoreResult.verdict}) — ` +

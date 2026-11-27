@@ -22,9 +22,19 @@ import { runAgentTests, FAMILY_LABEL, summarizeTests, type AgentTestResult, type
 import type { AgenticProfile, Problem } from "@/types/problem";
 import type { AgentWorkload } from "@/types/simulation";
 import type { Isolation, ModelTier, ToolAccess } from "@/types/component";
+import { AGENTIC_GUIDE } from "@/components/interview/AgenticGuide";
 
 const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-const usd = (v: number) => (v === Infinity ? "no limit" : v < 0.01 ? `$${v.toFixed(4)}` : v < 100 ? `$${v.toFixed(3)}` : `$${fmt.format(Math.round(v))}`);
+const usd = (v: number) =>
+  v === Infinity
+    ? "no limit"
+    : v > 0 && v < 0.0001
+      ? `$${v.toPrecision(2)}`
+      : v < 0.01
+        ? `$${v.toFixed(4)}`
+        : v < 100
+          ? `$${v.toFixed(3)}`
+          : `$${fmt.format(Math.round(v))}`;
 const time = (ms: number) => (ms >= 60_000 ? `${(ms / 60_000).toFixed(1)} min` : ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`);
 
 const INPUT = "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 font-mono text-xs text-zinc-200 outline-none focus:border-cyan-500";
@@ -91,6 +101,28 @@ export function AiNodeSettings({ nodeId, data }: { nodeId: string; data: Compone
               : `$${spec.inPerM} in · $${spec.cacheReadPerM} cached · $${spec.outPerM} out per M tokens. First token ~${spec.ttftMs} ms, ${spec.outTokensPerSec} tokens/s.`}{" "}
             Replicas are quota units: capacity comes from {fmt.format(spec.tpmQuota)} tokens/min and{" "}
             {fmt.format(spec.rpmQuota)} requests/min each. Prices checked {AI_PRICES_CHECKED}.
+          </p>
+        </div>
+      )}
+
+      {isModel && (
+        <div>
+          <label className={LABEL}>First token (ms)</label>
+          <input
+            type="number"
+            min={50}
+            step={10}
+            placeholder={`${spec.ttftMs} (typical)`}
+            value={data.ttftMs ?? ""}
+            onChange={(e) => {
+              const v = Math.round(Number(e.target.value));
+              updateNodeData(nodeId, { ttftMs: e.target.value === "" || !v ? undefined : Math.max(50, v) });
+            }}
+            className={INPUT}
+            aria-label="First token milliseconds"
+          />
+          <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
+            Leave empty for the tier&apos;s typical value. Set it only when you have measured it (short cached prompt, thinking off).
           </p>
         </div>
       )}
@@ -209,6 +241,17 @@ export function AgentBrief({ problem }: { problem: Problem }) {
           </div>
         ))}
       </div>
+      <details className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-2">
+        <summary className="cursor-pointer text-[11px] font-semibold text-zinc-300">What a complete HLD shows (11 checks)</summary>
+        <ol className="mt-2 space-y-1">
+          {AGENTIC_GUIDE.hldChecklist.map((item, i) => (
+            <li key={item} className="flex gap-2 text-[11px] leading-relaxed text-zinc-400">
+              <span className="text-zinc-600">{i + 1}.</span>
+              {item}
+            </li>
+          ))}
+        </ol>
+      </details>
     </div>
   );
 }

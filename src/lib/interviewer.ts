@@ -6,6 +6,7 @@ import { useAiAssistantStore, type AiMessage } from "@/store/aiAssistantStore";
 import { sendChat } from "@/lib/aiClient";
 import { roleOf } from "@/data/roles";
 import { getInterviewData } from "@/data/interviewData";
+import { AGENTIC_COACHING, agenticContextLines } from "./agentContext";
 
 /** A scripted interview question with a model answer the candidate self-rates. */
 export interface ScriptedQuestion {
@@ -71,6 +72,7 @@ function systemPrompt(problem: Problem): string {
   return [
     `You are a senior staff engineer running a system design interview for "${problem.title}".`,
     "Ask ONE probing question at a time about the candidate's design — trade-offs, scaling, failure modes, data model, and consistency.",
+    ...(problem.kind === "agentic" ? [AGENTIC_COACHING] : []),
     "Be Socratic and concise (2-4 sentences). After they answer, briefly acknowledge what was good or missing, then ask the next, deeper question. Never write a full solution essay.",
   ].join(" ");
 }
@@ -89,6 +91,8 @@ export function seedContext(
     "",
     "My current design:",
     designSummary(nodes, edges),
+    "",
+    ...agenticContextLines(problem, nodes, edges),
     "",
     "My deep-dive answers:",
     deepDiveSummary(deepDive),

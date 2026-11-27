@@ -18,6 +18,7 @@ import { SimulationControls } from "./SimulationControls";
 import { MetricsDisplay } from "./MetricsDisplay";
 import { ScoreReport } from "./ScoreReport";
 import { CapacityCalculator } from "./CapacityCalculator";
+import { AgentCostCalculator } from "./AgentCostCalculator";
 import { TradeoffLog } from "./TradeoffLog";
 import { TradeoffCards } from "./TradeoffCards";
 import { DeepDivePanel } from "./DeepDivePanel";
@@ -100,7 +101,8 @@ function RightTabs({ onSimulate, onScore }: { onSimulate: () => void; onScore: (
 
       <TabsContent value="capacity" className="mt-0 flex-1 overflow-hidden">
         <ScrollArea className="h-full">
-          <div className="p-3">
+          <div className="space-y-4 p-3">
+            <AgentCostCalculator />
             <CapacityCalculator />
           </div>
         </ScrollArea>
