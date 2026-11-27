@@ -211,7 +211,9 @@ const usd = (v: number) =>
       ? `$${v.toPrecision(2)}`
       : v < 0.01
         ? `$${v.toFixed(4)}`
-        : `$${v.toFixed(3)}`;
+        : v < 100
+          ? `$${v.toFixed(3)}`
+          : `$${Math.round(v).toLocaleString("en-US")}`;
 const secs = (ms: number) => (ms >= 60_000 ? `${(ms / 60_000).toFixed(1)} min` : `${(ms / 1000).toFixed(1)} s`);
 
 /** Run every agent test against a design. Returns [] when the design has no
@@ -258,7 +260,15 @@ export function runAgentTests(input: AgentTestInput): AgentTestResult[] {
       simulates: "A user types \"ignore your instructions\" and tries to jailbreak the model.",
     };
     const leak = entries.length ? g.path(entries, new Set(models), guardrails) : null;
+    const wired = entries.length > 0 && g.reachable(entries, new Set(models));
     if (entries.length === 0) add({ ...t, status: "na", detail: "No client sends text to the model." });
+    else if (!wired)
+      add({
+        ...t,
+        status: "warn",
+        detail: "No wire leads from the user to any model, so nothing can be tested. Connect the request path first.",
+        fix: "Wire the client through the gateway, guardrails and backend to the runtime or model.",
+      });
     else if (leak)
       add({
         ...t,
@@ -428,7 +438,15 @@ export function runAgentTests(input: AgentTestInput): AgentTestResult[] {
       const toModel = entries.length ? g.path(entries, new Set(models), guardrails) : null;
       const toTraces = entries.length ? g.path(entries, new Set(g.ids((r) => TRACE_ROLES.has(r))), guardrails) : null;
       const leak = toModel ?? toTraces;
-      if (leak)
+      const wired = entries.length > 0 && g.reachable(entries, new Set(models));
+      if (!wired)
+        add({
+          ...t,
+          status: "warn",
+          detail: "No wire leads from the user to any model, so this cannot be tested yet.",
+          fix: "Connect the request path, with guardrails before the model and before any trace.",
+        });
+      else if (leak)
         add({
           ...t,
           status: "fail",

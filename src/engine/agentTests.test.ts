@@ -77,6 +77,12 @@ describe("each agent test fails on its broken design", () => {
     expect(r.detail).toContain("3×");
   });
 
+  it("injection and PII warn instead of passing when no user path reaches a model", () => {
+    const r = run(without(good, "guard"));
+    expect(r["direct-injection"].status).toBe("warn");
+    expect(r["pii-leak"].status).toBe("warn");
+  });
+
   it("an outage only warns when the work can wait in a durable run", () => {
     const r = run(without(good, "big"), problemWith({ runLength: "days" }))["provider-outage"];
     expect(r.status).toBe("warn");
