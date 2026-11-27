@@ -16,6 +16,14 @@ interface FeedbackRule {
 }
 
 const RULES: FeedbackRule[] = [
+  // Agentic first: their words are more specific than the classic ones.
+  { keywords: ["fallback", "provider", "outage"], cardId: "hosted-vs-self-hosted-model" },
+  { keywords: ["step cap", "runaway", "max steps"], cardId: "workflow-vs-agent" },
+  { keywords: ["eval pipeline", "eval gate", "golden set", "release gate"], cardId: "llm-judge-vs-human" },
+  { keywords: ["workflow engine", "durable", "crash mid-run"], cardId: "sync-vs-durable-run" },
+  { keywords: ["small model", "route easy", "token quota", "cost per task"], cardId: "frontier-vs-routed-small" },
+  { keywords: ["semantic cache"], cardId: "semantic-cache-on-off" },
+  { keywords: ["tool gateway", "mcp"], cardId: "mcp-vs-direct-functions" },
   { keywords: ["sql", "nosql", "polyglot", "storage technolog", "relational"], cardId: "sql-vs-nosql" },
   { keywords: ["cache-aside", "write-through", "cache hit"], cardId: "cache-aside-vs-write-through" },
   { keywords: ["rate limit", "rate-limiter", "rate limiter", "token bucket"], cardId: "token-bucket-vs-sliding-window" },

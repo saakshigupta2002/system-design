@@ -15,7 +15,7 @@
 **The open-source system design interview simulator.**<br/>
 **Build architectures. Simulate traffic. Get scored. Pass interviews.**
 
-[Getting Started](#quick-start) &nbsp;&middot;&nbsp; [Features](#features) &nbsp;&middot;&nbsp; [49 Problems](#49-design-problems) &nbsp;&middot;&nbsp; [Contributing](#contributing)
+[Getting Started](#quick-start) &nbsp;&middot;&nbsp; [Features](#features) &nbsp;&middot;&nbsp; [95 Problems](#95-design-problems) &nbsp;&middot;&nbsp; [Agentic Systems](#agentic-system-design) &nbsp;&middot;&nbsp; [Contributing](#contributing)
 
 </div>
 
@@ -41,7 +41,7 @@ It's the flight simulator for system design interviews.
 <tr>
 <td width="50%">
 
-### 100+ Components, mapped to canonical roles
+### 150+ Components, mapped to canonical roles
 
 Every building block you need — generic boxes, cloud-branded, and real products:
 
@@ -208,10 +208,57 @@ Track completion with checkboxes. Concept prerequisites shown per problem.
 
 ---
 
-## 49 Design Problems
+## Agentic System Design
+
+Classic system design asks whether a design survives load. Agentic system design also asks what an AI system may **do on its own**, what it costs **per task** and what happens when the text it reads is **hostile**. Pick any problem tagged **Agentic** (or drop an LLM or agent runtime on an empty canvas) and the whole app switches to an agentic mode: same canvas, same flow, different checks.
+
+### Agentic building blocks
+
+About 40 pieces that agentic designs need, each with a concept card: **agent runtime** (with a step cap), **tool gateway**, **policy engine**, **approval service**, **action ledger**, **model gateway**, **semantic cache**, **workflow engine**, **code and browser sandboxes**, **egress proxy**, **guardrails**, **output verifier**, **session store**, **long-term memory**, **eval pipeline**, **prompt registry**, **LLM tracing**, **trace replay**, **audit log**, **secrets**, **control plane**, **retention and erasure** and more. Inspect lets you set a model's tier, a tool's access (read, write or irreversible), a store's tenant isolation and the agent's step cap.
+
+### Agent simulation
+
+The simulator runs the design on one **task** (a question, a message, an agent run):
+
+| It models | How |
+|---|---|
+| The agent loop | A runtime makes `steps × model calls` and `steps × tool calls` per task |
+| Model capacity | Token and request quotas per quota unit, with cached input counted at 10% |
+| Cost per task | New input, cached input and output tokens at dated prices, plus tools, guardrails and GPUs |
+| Latency | Time to first token (streaming) and time to a finished task |
+| Routing and failover | A model gateway splits by weight and fails over when a model is down |
+
+### Agent tests
+
+Nineteen tests play out what goes wrong with agents in production, each with the path that let it happen and the fix:
+
+| Family | Tests |
+|---|---|
+| Security and safety | Direct prompt injection, indirect injection through documents and tools, data exfiltration (lethal trifecta), code execution escape |
+| Account security and identity | Delegated access with scoped tokens, cross-tenant leaks, personal data in prompts and traces |
+| Infrastructure and reliability | Provider outage, 3× traffic against token quotas, crash mid-run, duplicate actions on retry |
+| Human oversight | Unapproved risky actions at each autonomy level (L0 to L3) |
+| Model, inference and cost | Runaway loops, cost per task against budget, latency budget |
+| Quality, operations and compliance | Silent regressions (eval gate), ungrounded answers, incident forensics, erasure |
+
+### Agentic scoring
+
+Agentic problems are graded on five categories of 20 points: **Inference & Scale**, **Reliability**, **Cost & Latency**, **Security & Safety** and **Evals & Operations**, plus Problem Fit and Deep Dive. Every agentic reference design passes its own agent tests and reaches Architect Level; the test suite checks this on every build.
+
+### 46 agentic problems
+
+Twenty AI system design questions (law firm document Q&A, a refund agent, a voice agent under 500 ms, the bill that tripled overnight, a provider outage, a browsing agent, a bank feature...) and 26 agentic problems in seven stages, from agents that only read to agents that act, production access, people at stake, real time, platform building blocks and a capstone platform for customer-built agents. Each has its numbers (peak tasks, tokens, budget, latency), clarifying questions, a reference design, key decisions, failure scenarios and deep-dive answers.
+
+### Interview mode and practice
+
+Interview phases switch to agentic guides (autonomy, worst failure, token estimates, tool contracts, the 11-item HLD checklist), the Capacity tab gains a tokens and cost calculator, the AI coach and mock interviewer see the agent metrics and failing tests. Practice adds agentic trade-off cards, concept topics and spot-the-flaw diagrams.
+
+---
+
+## 95 Design Problems
 
 <details>
-<summary><strong>Click to see selected problems (49 total, including AI/LLM systems)</strong></summary>
+<summary><strong>Click to see selected classic problems (95 total, including 49 agentic and AI systems)</strong></summary>
 
 | # | Problem | Difficulty | Key Concepts |
 |---|---------|-----------|-------------|
@@ -330,7 +377,9 @@ src/
 │   ├── sidebar/            # Left sidebar (components, problems, learning path)
 │   └── ui/                 # shadcn/ui primitives
 ├── data/
-│   ├── components.ts       # 100+ components (generic + cloud + brand) with specs
+│   ├── components.ts       # 150+ components (generic, cloud, brand, AI and agentic) with specs
+│   ├── agentic/            # 46 agentic problems (one file each), practice content, upgrades
+│   ├── aiPricing.ts        # Dated model prices, speeds and quotas used by the agent simulation
 │   ├── roles.ts            # Component → canonical role map (sim/scorer key off this)
 │   ├── problems.ts         # 49 design problems with reference architectures
 │   ├── conceptLibrary.ts   # Educational content for the core components
@@ -338,7 +387,9 @@ src/
 │   ├── tradeoffCards.ts    # Pre-built trade-off comparisons
 │   └── learningPath.ts     # Tiered progression with prerequisites
 ├── engine/
-│   └── simulator.ts        # Traffic simulation (Kahn's topological sort, role-aware)
+│   ├── simulator.ts        # Traffic simulation (Kahn's topological sort, role-aware)
+│   ├── agentSim.ts         # Tokens, cost per task, quotas and the agent loop
+│   └── agentTests.ts       # 19 agent tests: injection, outage, approvals, cost, evals...
 ├── scoring/
 │   ├── scorer.ts           # Main scoring orchestrator
 │   └── rules/              # 5 scoring rule modules (20 pts each)

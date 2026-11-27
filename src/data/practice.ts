@@ -10,6 +10,7 @@
  */
 
 import { SPOT_THE_FLAW } from "./spotTheFlaw";
+import { AGENTIC_FLAW_TOPIC, AGENTIC_PRACTICE_TOPICS } from "./agentic/practice";
 
 export interface PracticeQuestion {
   id: string;
@@ -1999,7 +2000,12 @@ const spotTheFlawTopic: PracticeTopic = {
   })),
 };
 
-export const PRACTICE_TOPICS: PracticeTopic[] = [...TOPICS, spotTheFlawTopic];
+export const PRACTICE_TOPICS: PracticeTopic[] = [
+  ...TOPICS,
+  ...AGENTIC_PRACTICE_TOPICS,
+  spotTheFlawTopic,
+  AGENTIC_FLAW_TOPIC,
+];
 
 /** Total number of practice questions across all topics. */
 export const PRACTICE_QUESTION_COUNT = PRACTICE_TOPICS.reduce(

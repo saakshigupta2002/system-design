@@ -1,3 +1,5 @@
+import { AGENTIC_TRADEOFF_CARDS } from "./agentic/practice";
+
 export interface TradeoffCard {
   id: string;
   title: string;
@@ -481,3 +483,6 @@ export const TRADEOFF_CARDS: TradeoffCard[] = [
     whenToChooseB: "For financial transactions or state changes where duplicates cause real harm and you can afford the performance cost.",
   },
 ];
+
+// Agentic trade-offs (workflow vs agent, RAG vs long context, ...).
+TRADEOFF_CARDS.push(...AGENTIC_TRADEOFF_CARDS);
