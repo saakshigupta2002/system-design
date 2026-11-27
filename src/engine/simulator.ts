@@ -7,6 +7,7 @@ import {
   OFF_PATH_ROLES,
   STORAGE_ROLES,
   MODEL_PATH_ROLES,
+  OFFLINE_ROLES,
   SIDE_CALL_ROLES,
   type ComponentRole,
 } from "@/data/roles";
@@ -129,9 +130,17 @@ export function runSimulation(
   // Isolated nodes (no edges at all) are NOT entry points — otherwise they'd
   // siphon a share of the incoming traffic away from the real entry points.
   // They fall through to the idle-node handling below.
-  const entryNodes = nodes.filter(
+  const roots = nodes.filter(
     (n) => (inDegree.get(n.id) ?? 0) === 0 && (adjacency.get(n.id)?.length ?? 0) > 0
   );
+  let entryNodes = roots;
+  // In an AI design, user traffic enters at the client. Other roots (a data
+  // source feeding ingestion, a scheduler) are the data path, not user load:
+  // they are still walked (with no traffic) so nodes below them are not stuck.
+  if (agent) {
+    const clients = roots.filter((n) => roleOf(n.data.componentId) === "client");
+    if (clients.length > 0) entryNodes = clients;
+  }
 
   if (nodes.length > 0 && edges.length > 0 && entryNodes.length === 0) {
     warnings.push(
@@ -156,9 +165,9 @@ export function runSimulation(
   const bottleneckNodes: string[] = [];
   const processed = new Set<string>();
 
-  // Seed queue with all zero-indegree nodes
-  for (const entry of entryNodes) {
-    queue.push(entry.id);
+  // Seed queue with all zero-indegree nodes (traffic only at entry nodes)
+  for (const root of roots) {
+    queue.push(root.id);
   }
 
   while (queue.length > 0) {
@@ -199,7 +208,10 @@ export function runSimulation(
     // Propagate to children
     const children = adjacency.get(nodeId) ?? [];
     // A failed node forwards nothing; otherwise output is capped by capacity.
-    const outputQPS = isFailed ? 0 : Math.min(incoming, effectiveQPS);
+    // In an AI design, operate pieces (evals, traces, replays) end the
+    // request: what they call next runs offline.
+    const endsRequest = !!agent && OFFLINE_ROLES.has(roleOf(data.componentId));
+    const outputQPS = isFailed || endsRequest ? 0 : Math.min(incoming, effectiveQPS);
 
     // Routers/balancers split traffic; everything else fans out.
     // Split shares honor per-edge weights when set (relative; default 1 each).

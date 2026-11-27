@@ -32,6 +32,7 @@ export interface ComponentNodeData {
   toolAccess?: ToolAccess;
   isolation?: Isolation;
   maxSteps?: number;
+  ttftMs?: number;
   utilization?: number;
   status?: string;
   isBottleneck?: boolean;

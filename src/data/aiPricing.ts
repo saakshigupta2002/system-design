@@ -103,9 +103,26 @@ export const MODEL_TIERS: Record<ModelTier, ModelTierSpec> = {
       "EC2 g6e.12xlarge (4 × L40S) $10.49 an hour on demand in us-east-1 (checked). About 3 requests a second for a 32B model is assumed.",
     status: "assumed",
   },
+  "self-hosted-small": {
+    tier: "self-hosted-small",
+    label: "Self-hosted small model",
+    example: "8B open model on 1 GPU",
+    inPerM: 0,
+    cacheReadPerM: 0,
+    outPerM: 0,
+    ttftMs: 250,
+    outTokensPerSec: 80,
+    // About 25 short requests a second on one L40S with continuous batching (assumed).
+    tpmQuota: 1_000_000_000,
+    rpmQuota: 1500,
+    hourlyUsd: 1.861,
+    source:
+      "EC2 g6e.xlarge (1 × L40S, 48 GB) $1.861 an hour on demand in us-east-1 (checked). About 25 requests a second for an 8B model is assumed.",
+    status: "assumed",
+  },
 };
 
-export const MODEL_TIER_ORDER: ModelTier[] = ["small", "medium", "large", "self-hosted"];
+export const MODEL_TIER_ORDER: ModelTier[] = ["small", "medium", "large", "self-hosted-small", "self-hosted"];
 
 /** Cost of one call to a non-LLM AI or tool piece, in USD. */
 export interface PerCallCost {

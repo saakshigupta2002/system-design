@@ -65,9 +65,9 @@ export function modelCallCapacity(tier: ModelTier, w: AgentWorkload): number {
 }
 
 /** Time for one model call: first token plus generating the output. */
-export function modelCallMs(tier: ModelTier, w: AgentWorkload): number {
+export function modelCallMs(tier: ModelTier, w: AgentWorkload, ttftOverride?: number): number {
   const t = MODEL_TIERS[tier];
-  return t.ttftMs + (w.outputTokens / t.outTokensPerSec) * 1000;
+  return (ttftOverride ?? t.ttftMs) + (w.outputTokens / t.outTokensPerSec) * 1000;
 }
 
 /** USD for one model call on a token-priced tier (0 for self-hosted). */
@@ -88,7 +88,7 @@ export function applyModelCapacity(
   const tier = modelTierOf(node.data);
   return {
     ...node,
-    data: { ...node.data, maxQPS: modelCallCapacity(tier, w), latencyMs: modelCallMs(tier, w) },
+    data: { ...node.data, maxQPS: modelCallCapacity(tier, w), latencyMs: modelCallMs(tier, w, node.data.ttftMs) },
   };
 }
 
@@ -237,21 +237,26 @@ export function computeAgentMetrics(
         : costPerTask;
 
   // ── Latency ──
-  const entries = nodes
-    .filter((n) => !edges.some((e) => e.target === n.id) && edges.some((e) => e.source === n.id))
-    .map((n) => n.id);
+  const roots = nodes.filter((n) => !edges.some((e) => e.target === n.id) && edges.some((e) => e.source === n.id));
+  const clientRoots = roots.filter((n) => roleOf(n.data.componentId) === "client");
+  const entries = (clientRoots.length > 0 ? clientRoots : roots).map((n) => n.id);
   const fromEntry = longestFrom(entries, edges, nodeMap, metrics);
   const lat = (id: string) => metrics.get(id)?.latencyMs ?? 0;
   const modelNodes = nodes.filter((n) => MODEL_ROLES.has(roleOf(n.data.componentId)));
   const busiest = [...models].sort((a, b) => b.callsPerSec - a.callsPerSec)[0];
   const primary = busiest ? nodeMap.get(busiest.nodeId) : modelNodes[0];
   const primaryTier = primary ? modelTierOf(primary.data) : "medium";
-  const ttft = MODEL_TIERS[primaryTier].ttftMs;
+  const ttft = primary?.data.ttftMs ?? MODEL_TIERS[primaryTier].ttftMs;
 
   let firstOutputMs: number;
   let taskTimeMs: number;
   if (hasLoop) {
-    const loop = loopNodes[0];
+    // The loop the user waits on: the busiest one, not a side branch.
+    const loop = [...loopNodes].sort(
+      (a, b) =>
+        (metrics.get(b.id)?.incomingQPS ?? 0) - (metrics.get(a.id)?.incomingQPS ?? 0) ||
+        Number(fromEntry.has(b.id)) - Number(fromEntry.has(a.id))
+    )[0];
     const toLoop = fromEntry.get(loop.id) ?? lat(loop.id);
     // One step: the model path, then the tool calls, out of the loop node.
     const viaModel = longestFrom([loop.id], edges, nodeMap, metrics, (c) => MODEL_PATH_ROLES.has(roleOf(c)), true);

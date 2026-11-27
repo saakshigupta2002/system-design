@@ -77,6 +77,11 @@ describe("each agent test fails on its broken design", () => {
     expect(r.detail).toContain("3×");
   });
 
+  it("an outage only warns when the work can wait in a durable run", () => {
+    const r = run(without(good, "big"), problemWith({ runLength: "days" }))["provider-outage"];
+    expect(r.status).toBe("warn");
+  });
+
   it("approval fails at L0 when the agent holds a write tool", () => {
     expect(run(good, problemWith({ autonomy: "L0" })).approval.status).toBe("fail");
   });

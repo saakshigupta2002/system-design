@@ -1,4 +1,5 @@
 import { INTERVIEW_DATA_EXTRA } from "./interviewDataExtra";
+import { AGENTIC } from "./agentic";
 
 export interface RequirementItem {
   id: string;
@@ -16,7 +17,9 @@ export interface FollowUpQuestion {
 }
 
 export interface ReferenceAPI {
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'WS';
+  /** TOOL is a tool the agent calls (a contract the model sees); STREAM is
+   *  a server-sent event stream of tokens or progress. */
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'WS' | 'TOOL' | 'STREAM';
   path: string;
   description: string;
   requestBody?: string;
@@ -25,7 +28,7 @@ export interface ReferenceAPI {
 
 export interface DataModelEntity {
   name: string;
-  type: 'sql' | 'nosql' | 'cache' | 'search';
+  type: 'sql' | 'nosql' | 'cache' | 'search' | 'vector' | 'object';
   fields: { name: string; type: string; note?: string }[];
   indexes?: string[];
   partitionKey?: string;
@@ -1761,6 +1764,7 @@ export const INTERVIEW_DATA: ProblemInterviewData[] = [
 // Merge in the answer keys for the remaining problems (kept in a separate file
 // so this one stays manageable). Done at module load before any consumer reads.
 INTERVIEW_DATA.push(...INTERVIEW_DATA_EXTRA);
+INTERVIEW_DATA.push(...AGENTIC.map((a) => a.interview));
 
 export function getInterviewData(problemId: string): ProblemInterviewData | undefined {
   return INTERVIEW_DATA.find((d) => d.problemId === problemId);

@@ -160,3 +160,72 @@ describe("agent simulation", () => {
     expect(res.agent).toBeUndefined();
   });
 });
+
+describe("agent simulation graph walk", () => {
+  const W1: AgentWorkload = { ...W, stepsPerTask: 1 };
+
+  it("a data-path root does not block nodes it shares with the user path", () => {
+    // ingestion: data-source → worker → vector-db; user: client → app → vector-db and app → llm
+    const nodes = [
+      makeNode("c", "client"),
+      makeNode("app", "app-server"),
+      makeNode("src", "data-source"),
+      makeNode("w", "worker"),
+      makeNode("v", "vector-db"),
+      makeNode("db", "sql-db"),
+      makeNode("m", "llm", { replicas: 2 }),
+    ];
+    const edges = [
+      makeEdge("c", "app"),
+      makeEdge("app", "v"),
+      makeEdge("app", "m"),
+      makeEdge("src", "w"),
+      makeEdge("w", "v"),
+      makeEdge("v", "db"),
+    ];
+    const res = runSimulation(nodes, edges, 10, new Set(), 0, W1);
+    expect(res.warnings.some((w) => w.includes("Cycle"))).toBe(false);
+    expect(res.nodeMetrics.get("v")?.incomingQPS).toBeCloseTo(10);
+    expect(res.nodeMetrics.get("db")?.incomingQPS).toBeCloseTo(10); // passed on, not stuck
+    expect(res.nodeMetrics.get("w")?.incomingQPS).toBe(0);
+  });
+
+  it("an experiment router can send real requests into a workflow", () => {
+    const nodes = [makeNode("c", "client"), makeNode("x", "experiment-router"), makeNode("wf", "workflow-engine"), makeNode("m", "llm", { replicas: 2 })];
+    const edges = [makeEdge("c", "x"), makeEdge("x", "wf"), makeEdge("wf", "m")];
+    const res = runSimulation(nodes, edges, 10, new Set(), 0, W1);
+    expect(res.nodeMetrics.get("wf")?.incomingQPS).toBeCloseTo(10);
+  });
+
+  it("task time follows the busiest loop, not a side branch", () => {
+    // The side workflow comes first in node order on purpose.
+    const nodes = [
+      makeNode("src", "webhook-api"),
+      makeNode("side", "workflow-engine"),
+      makeNode("m2", "llm", { modelTier: "small" }),
+      makeNode("c", "client"),
+      makeNode("rt", "agent-orchestrator", { maxSteps: 10 }),
+      makeNode("m", "llm", { replicas: 4 }),
+    ];
+    const edges = [makeEdge("c", "rt"), makeEdge("rt", "m"), makeEdge("src", "side"), makeEdge("side", "m2")];
+    const res = runSimulation(nodes, edges, 1, new Set(), 0, W);
+    expect(res.agent!.taskTimeMs).toBeGreaterThan(5 * 4000); // the 5-step agent on the medium model
+  });
+});
+
+describe("offline operate pieces", () => {
+  it("an eval pipeline fed by live feedback does not call its judge per request", () => {
+    const nodes = [
+      makeNode("c", "client"),
+      makeNode("app", "app-server"),
+      makeNode("m", "llm", { replicas: 2 }),
+      makeNode("fb", "feedback-labels"),
+      makeNode("ev", "eval-pipeline"),
+      makeNode("judge", "llm", { modelTier: "medium" }),
+    ];
+    const edges = [makeEdge("c", "app"), makeEdge("app", "m"), makeEdge("app", "fb"), makeEdge("fb", "ev"), makeEdge("ev", "judge")];
+    const res = runSimulation(nodes, edges, 10, new Set(), 0, { ...W, stepsPerTask: 1 });
+    expect(res.nodeMetrics.get("fb")?.incomingQPS).toBeCloseTo(10);
+    expect(res.nodeMetrics.get("judge")?.incomingQPS).toBe(0);
+  });
+});

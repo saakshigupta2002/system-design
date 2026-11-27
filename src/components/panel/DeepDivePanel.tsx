@@ -12,7 +12,7 @@ import { hasAiKey } from "@/lib/interviewer";
 import { reviewDeepDive } from "@/lib/deepDiveReview";
 import type { Consistency, EntityStoreType, UserApi, UserEntity } from "@/types/deepDive";
 
-const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
+const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "STREAM", "TOOL"];
 const ENTITY_TYPES: EntityStoreType[] = ["sql", "nosql", "cache", "search"];
 const CONSISTENCY: { value: Consistency; label: string }[] = [
   { value: "strong", label: "Strong" },

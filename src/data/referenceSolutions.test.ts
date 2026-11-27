@@ -1,28 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { PROBLEMS } from "./problems";
-import { SYSTEM_COMPONENTS } from "./components";
 import type { ReferenceSolution } from "@/types/problem";
-
-const KNOWN = new Set(SYSTEM_COMPONENTS.map((c) => c.id));
-
-/** Problems with a reference diagram: unknown components, duplicate keys and
- *  edges that point nowhere. Empty when the diagram is well formed. */
-export function referenceProblems(sol: ReferenceSolution): string[] {
-  const issues: string[] = [];
-  const keys = new Set<string>();
-  for (const n of sol.nodes) {
-    if (!KNOWN.has(n.componentId)) issues.push(`unknown component ${n.componentId}`);
-    const key = n.id ?? n.componentId;
-    if (keys.has(key)) issues.push(`duplicate node ${key} (give it an id)`);
-    keys.add(key);
-  }
-  for (const e of sol.edges) {
-    if (!keys.has(e.source)) issues.push(`edge from missing node ${e.source}`);
-    if (!keys.has(e.target)) issues.push(`edge to missing node ${e.target}`);
-    if (e.source === e.target) issues.push(`self loop on ${e.source}`);
-  }
-  return issues;
-}
+import { referenceProblems } from "@/lib/contentChecks";
 
 describe("reference solutions", () => {
   it("every built-in reference uses real components and valid edges", () => {

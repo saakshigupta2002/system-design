@@ -1,5 +1,7 @@
 import type { Problem } from "@/types/problem";
 import { useCustomProblemsStore } from "@/store/customProblemsStore";
+import { AGENTIC } from "./agentic";
+import { AGENTIC_UPGRADES } from "./agentic/upgrades";
 
 export const PROBLEMS: Problem[] = [
   {
@@ -3585,7 +3587,15 @@ export const PROBLEMS: Problem[] = [
     },
     tags: ["AI", "LLM", "RAG", "Low-Latency"],
   },
+  // Agentic problems from the agentic system design notes (Q1 to Q20, P1 to P26).
+  ...AGENTIC.map((a) => a.problem),
 ];
+
+// Three original AI problems run as agentic designs (see agentic/upgrades.ts).
+for (const p of PROBLEMS) {
+  const upgrade = AGENTIC_UPGRADES[p.id];
+  if (upgrade) Object.assign(p, upgrade);
+}
 
 export function getProblemById(id: string): Problem | undefined {
   // Check predefined problems first

@@ -308,6 +308,8 @@ export const SPLITTER_ROLES = new Set<ComponentRole>([
   "model-gateway",
   "experiment-router",
   "confidence-router",
+  // Each tool call goes to one tool.
+  "tool-gateway",
 ]);
 
 /** Roles that take work off the synchronous request path: observability and
@@ -381,12 +383,27 @@ export const TOOL_ROLES = new Set<ComponentRole>([
   "agent-gateway",
 ]);
 
-/** Roles on the model path: called once per agent step. */
+/** Operate pieces where per-request work ends. What they call next (an eval
+ *  run against a judge model, a replay, an erasure job) runs offline on its
+ *  own schedule, so in an AI design they pass no user load downstream. */
+export const OFFLINE_ROLES = new Set<ComponentRole>([
+  "eval-pipeline",
+  "feedback-labels",
+  "trace-replay",
+  "ci-cd-pipeline",
+  "retention-erasure",
+  "llm-tracing",
+  "audit-log",
+  "usage-ledger",
+]);
+
+/** Roles on the model path: called once per agent step. (The experiment
+ *  router is not one: it routes whole requests to prompt or model variants,
+ *  often to a workflow, so a wire from it into a loop is a real request.) */
 export const MODEL_PATH_ROLES = new Set<ComponentRole>([
   ...MODEL_ROLES,
   "model-gateway",
   "semantic-cache",
-  "experiment-router",
 ]);
 
 /** Relational vs non-relational primary datastores, for DB-scaling checks. */

@@ -1,3 +1,4 @@
+import { AGENTIC, STAGE_TIERS } from "./agentic";
 export interface LearningTier {
   name: string;
   description: string;
@@ -84,6 +85,12 @@ export const LEARNING_PATH: LearningTier[] = [
       "ai-agent-platform",
     ],
   },
+  // Agentic tiers, in the seven stages of the agentic notes.
+  ...STAGE_TIERS.map((t) => ({
+    name: t.name,
+    description: t.description,
+    problemIds: AGENTIC.filter((a) => a.problem.agentic!.stage === t.stage).map((a) => a.problem.id),
+  })).filter((t) => t.problemIds.length > 0),
 ];
 
 export interface ConceptPrerequisite {
@@ -338,4 +345,9 @@ export const PROBLEM_CONCEPTS: ConceptPrerequisite[] = [
     concepts: ["agent-loop", "mcp-tools", "agent-memory", "sandboxing"],
     prerequisites: ["rag", "message-queue", "async-processing"],
   },
+  ...AGENTIC.map((a) => ({
+    problemId: a.problem.id,
+    concepts: a.spec.patterns.map((p) => p.toLowerCase().replace(/[^a-z0-9]+/g, "-")),
+    prerequisites: ["rag", "agent-loop", "guardrails"].filter((c) => !a.spec.patterns.some((p) => p.toLowerCase().includes(c))),
+  })),
 ];

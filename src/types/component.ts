@@ -12,7 +12,7 @@ export type ComponentCategory =
   | "saas";
 
 /** Model size/price class for an LLM node. Prices live in data/aiPricing.ts. */
-export type ModelTier = "small" | "medium" | "large" | "self-hosted";
+export type ModelTier = "small" | "medium" | "large" | "self-hosted" | "self-hosted-small";
 
 /** What a tool can do to the outside world. Irreversible = money moves,
  *  messages send, records delete: the action cannot be undone. */
@@ -27,6 +27,9 @@ export interface AiNodeConfig {
   modelTier?: ModelTier;
   toolAccess?: ToolAccess;
   isolation?: Isolation;
+  /** Model nodes only: a measured first-token time, ms, overriding the
+   *  tier's typical one (e.g. a short cached prompt with thinking off). */
+  ttftMs?: number;
   /** Agent runtime only: the hard cap on loop steps. Unset means no cap. */
   maxSteps?: number;
   /** Cache and semantic cache nodes: fraction of lookups served (0 to 1). */

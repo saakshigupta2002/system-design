@@ -871,7 +871,7 @@ export const INTERVIEW_DATA_EXTRA: ProblemInterviewData[] = [
       { name: "prompt_cache", type: "cache", fields: [{ name: "prompt_hash", type: "string", note: "key" }, { name: "response", type: "text" }] },
     ],
     estimationHints: {
-      dailyActiveUsers: "10M DAU; inference cost dominates",
+      dailyActiveUsers: "1M daily users, 10 turns each; inference cost dominates",
       readWriteRatio: "~1:1 — each turn reads history and writes a reply",
       storagePerItem: "~2 KB per message turn",
       peakMultiplier: "3x during peak hours",

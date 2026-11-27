@@ -1,3 +1,5 @@
+import { AGENTIC } from "./agentic";
+
 // LeetCode-style editorials: a structured, beginner-friendly walkthrough of how
 // to approach and solve each problem. Authored incrementally — problems without
 // an editorial show a "coming soon" state in the UI.
@@ -3194,6 +3196,8 @@ export const EDITORIALS: Record<string, Editorial> = {
   },
 
 };
+
+for (const a of AGENTIC) EDITORIALS[a.problem.id] = a.editorial;
 
 export function getEditorial(id: string): Editorial | undefined {
   return EDITORIALS[id];

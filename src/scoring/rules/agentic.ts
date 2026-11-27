@@ -169,7 +169,7 @@ export function scoreAgentic(
   fromTest(tests, "erasure", 2, ops);
   check(
     ops,
-    roles.has("feedback-labels") || roles.has("trace-replay"),
+    roles.has("feedback-labels") || roles.has("trace-replay") || roles.has("reviewer-console"),
     3,
     "Bad answers flow back as labels or replays, so every production failure becomes a test.",
     "Close the loop: collect Feedback + Labels or use Trace Replay so production failures become eval cases."

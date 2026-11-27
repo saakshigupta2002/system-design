@@ -103,7 +103,7 @@ const OUTBOUND_ROLES = new Set<ComponentRole>([
 ]);
 
 const SANDBOX_ROLES = new Set<ComponentRole>(["code-sandbox", "browser-sandbox"]);
-const TRACE_ROLES = new Set<ComponentRole>(["llm-tracing", "monitoring", "audit-log"]);
+const TRACE_ROLES = new Set<ComponentRole>(["llm-tracing", "audit-log", "trace-replay"]);
 const PRIVATE_DATA_ROLES = new Set<ComponentRole>([...STORAGE_ROLES, "data-source"]);
 
 // ── Graph helpers ──
@@ -204,7 +204,14 @@ function effectiveProfile(problem: Problem | undefined, g: Graph): EffectiveProf
   };
 }
 
-const usd = (v: number) => (v === Infinity ? "unbounded" : v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(3)}`);
+const usd = (v: number) =>
+  v === Infinity
+    ? "unbounded"
+    : v > 0 && v < 0.0001
+      ? `$${v.toPrecision(2)}`
+      : v < 0.01
+        ? `$${v.toFixed(4)}`
+        : `$${v.toFixed(3)}`;
 const secs = (ms: number) => (ms >= 60_000 ? `${(ms / 60_000).toFixed(1)} min` : `${(ms / 1000).toFixed(1)} s`);
 
 /** Run every agent test against a design. Returns [] when the design has no
@@ -450,7 +457,19 @@ export function runAgentTests(input: AgentTestInput): AgentTestResult[] {
       const after = down.agent!.models.filter((m) => m.nodeId !== busiest.nodeId).reduce((s, m) => s + m.callsPerSec, 0);
       const fallback = down.agent!.models.filter((m) => m.nodeId !== busiest.nodeId && m.callsPerSec > 0);
       const overloaded = fallback.filter((m) => m.utilization > 1);
-      if (after < before * 0.99)
+      // Work that can wait hours or days in a durable run or a queue is late,
+      // not lost, while the provider is down.
+      const canWait =
+        (p.runLength === "hours" || p.runLength === "days") && (g.has("workflow-engine") || g.has("message-queue"));
+      if (after < before * 0.99 && canWait)
+        add({
+          ...t,
+          status: "warn",
+          detail: `With ${busiest.label} down, calls wait in the durable run or queue until it recovers: tasks are late, not lost.`,
+          fix: "Alert on the backlog and say how long work may wait; add a second model if that wait breaks a deadline.",
+          path: [busiest.nodeId],
+        });
+      else if (after < before * 0.99)
         add({
           ...t,
           status: "fail",
